@@ -79,6 +79,15 @@ if (existsSync(koffiBuilds)) {
   for (const dir of readdirSync(koffiBuilds)) if (dir !== keep) rmSync(join(koffiBuilds, dir), { recursive: true, force: true });
   for (const dir of ['src', 'vendor', 'doc']) rmSync(join(out, 'node_modules', 'koffi', dir), { recursive: true, force: true });
 }
+// Prebuilt native packages (e.g. @napi-rs/nice-linux-x64-musl) come in one package per OS, CPU and
+// libc, and npm installs several. Keep only the one this build runs on: the others are dead weight,
+// and Linux's AppImage packager aborts on binaries for a libc it can't resolve (musl).
+const target = new RegExp(`-${process.platform}-${process.arch}(-gnu|-msvc)?$`);
+const nativeVariant = /-(linux|darwin|win32|android|freebsd|openbsd|sunos)-(x64|arm64|arm|ia32|riscv64|ppc64|s390x)(-[a-z]+)*$/;
+for (const name of copied) {
+  const pkg = name.split('/').pop();
+  if (nativeVariant.test(pkg) && !target.test(pkg)) rmSync(join(out, 'node_modules', name), { recursive: true, force: true });
+}
 writeFileSync(join(out, 'package.json'), JSON.stringify({ private: true, type: 'module' }, null, 2));
 
 // mpv plays what WebView2 cannot (MKV with AC3/DTS/TrueHD audio, HEVC without the Store codec,
