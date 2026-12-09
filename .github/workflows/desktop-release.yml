@@ -89,6 +89,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           # linuxdeploy's bundled strip cannot read newer ELF sections and aborts the AppImage.
           NO_STRIP: true
+          # Signs the update bundles; the app checks them against the public key in tauri.conf.json.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           # Baked into the UI and the bundled playback service, as in the website build.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
@@ -101,11 +104,29 @@ jobs:
         with:
           releaseId: ${{ needs.create-release.outputs.release_id }}
           args: ${{ matrix.args }}
+          # latest.json is written once by the publish job, from every platform's signature.
+          includeUpdaterJson: false
 
   publish:
     needs: [create-release, build]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Update feed for the desktop app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${TAG#desktop-v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          gh release download "$TAG" --pattern '*.sig' --dir sigs
+          node scripts/updater-manifest.mjs "$TAG" sigs notes.md latest.json
+          gh release upload "$TAG" latest.json --clobber
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

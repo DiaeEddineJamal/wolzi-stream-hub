@@ -7,7 +7,7 @@ import { useCarouselDrag } from '@/hooks/useDragScroll';
 import { Button } from '@/components/ui/button';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { useArtworkTheme } from '@/hooks/useArtworkTheme';
-import { artworkSet, artworkSize } from '@/lib/artwork';
+import { artworkSet, artworkSize, dropResizedCandidates } from '@/lib/artwork';
 import { watchPath } from '@/lib/media';
 import tmdbApi, {getPosterUrl} from '@/integrations/api/tmdb';
 
@@ -27,7 +27,7 @@ export default function HeroBanner({featuredItems,onThemeChange}:{featuredItems:
     const image=new Image();image.decoding='async';image.sizes='(max-width:767px) 140vh, 100vw';
     const commit=()=>{if(!cancelled){setPrevious(reduced?undefined:current);setDisplayed(requested);setReady(true);}};
     image.onload=()=>{void image.decode().catch(()=>undefined).then(commit);};
-    image.onerror=()=>{if(!cancelled)setIndex(Math.max(0,featuredItems.findIndex(item=>item.id===current?.id&&item.mediaType===current?.mediaType)));};
+    image.onerror=()=>{if(dropResizedCandidates(image))return;if(!cancelled)setIndex(Math.max(0,featuredItems.findIndex(item=>item.id===current?.id&&item.mediaType===current?.mediaType)));};
     image.srcset=artworkSet(requested.imageUrl)||'';image.src=artworkSize(requested.imageUrl,'w1280');
     return()=>{cancelled=true;};
   },[requested,current,featuredItems,reduced]);

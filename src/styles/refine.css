@@ -80,12 +80,12 @@ h1,h2,h3 { letter-spacing:-.01em; }
   --glass-edge:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.06);
 }
 .auth-universe { background:none; }
-.source-picker,.settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents {
+.source-picker,.settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents,.cinema-menu.glass-popup {
   background:var(--mica-bg)!important;-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);
   border:1px solid rgba(255,255,255,.07)!important;box-shadow:var(--glass-edge),0 12px 32px rgba(0,0,0,.22);
 }
 .settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.source-picker { border-radius:16px; }
-.glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-menu,.cinema-next-up,.source-sheet {
+.glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-next-up,.source-sheet {
   background:var(--acrylic-bg)!important;-webkit-backdrop-filter:var(--acrylic-filter);backdrop-filter:var(--acrylic-filter);
   border:1px solid rgba(255,255,255,.1)!important;box-shadow:var(--glass-edge),0 24px 60px rgba(0,0,0,.45)!important;
 }
@@ -133,14 +133,17 @@ a,button { transition-timing-function:var(--ease); }
 
 /* Page ambience: the current artwork, blurred and fading into the page body. Kept warmer and
    more vivid than a plain dim blur, so the graphite chrome doesn't read cold. */
-.scene-ambience { position:absolute;inset:0 0 auto;height:100%;max-height:2100px;overflow:hidden;pointer-events:none;z-index:0;opacity:.9;mask-image:linear-gradient(#000 0%,#000 52%,#0009 72%,transparent); }
-.scene-ambience-art { position:absolute;inset:-6% -12% 0;background-size:cover;background-position:center 25%;filter:blur(90px) contrast(1.25) saturate(1.7) brightness(.52); }
+/* The blurred artwork is fixed to the viewport, so it stays behind the content all the way down
+   the page instead of fading to black. Saturation lifts the colour; contrast stays near neutral. */
+.scene-ambience { position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.9; }
+/* A light shade at the bottom of the screen keeps text legible over bright artwork. */
+.scene-ambience::after { content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.3)); }
+.scene-ambience-art { position:absolute;inset:-12%;background-size:cover;background-position:center 25%;filter:blur(90px) saturate(1.9) contrast(1.05) brightness(.5); }
 .ambience-in { animation:ambience-in 1.2s var(--ease) both; }
 @keyframes ambience-in { from { opacity:0; } }
 @media(max-width:767px){
-  .scene-ambience { max-height:1600px; }
   /* Blur a quarter-size copy and scale it up: same look for a heavy blur, far less raster work. */
-  .scene-ambience-art { inset:auto;left:-30%;top:-3%;width:40%;height:25.75%;transform:scale(4);transform-origin:0 0;filter:blur(15px) contrast(1.25) saturate(1.7) brightness(.52); }
+  .scene-ambience-art { inset:auto;left:-15%;top:-15%;width:32.5%;height:32.5%;transform:scale(4);transform-origin:0 0;filter:blur(15px) saturate(1.9) contrast(1.05) brightness(.5); }
 }
 @media(prefers-reduced-motion:reduce){ .scene-ambience { transition:none; } .ambience-in { animation-duration:1ms; } }
 /* Episode cards: the still stays solid, the text block below it is Mica. */
@@ -157,3 +160,40 @@ a,button { transition-timing-function:var(--ease); }
 .glass-button[data-slot=button]:hover { background:var(--grain),linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 55%),rgba(40,40,44,.5);border-color:rgba(255,255,255,.2); }
 .glass-button[data-slot=button][aria-pressed=true] { border-color:rgba(255,255,255,.26); }
 @media(prefers-reduced-transparency:reduce){ .glass-button[data-slot=button] { background:#2a2a2d;backdrop-filter:none;-webkit-backdrop-filter:none; } }
+
+/* Player settings: the Sources panel's dark Mica and hairline, no light sheen or grain. */
+.cinema-menu.glass-popup { border:1px solid rgba(255,255,255,.08);box-shadow:var(--glass-edge),0 24px 60px rgba(0,0,0,.45); }
+.cinema-menu>header { border-bottom-color:rgba(255,255,255,.06); }
+.cinema-menu>header button { background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1); }
+.cinema-menu>header button:hover { background:rgba(255,255,255,.12); }
+.cinema-menu-label { color:var(--text-3,rgba(255,255,255,.5)); }
+
+/* Navbar: no pill behind items. Text brightens and a thin line draws out from the centre under
+   the hovered item; the current page keeps the line at full strength. */
+.unified-nav .desktop-links a,.unified-nav .desktop-links a:hover,.unified-nav .desktop-links a.active,.unified-nav .desktop-links a.active:hover { background:transparent;box-shadow:none;text-shadow:none; }
+.unified-nav .desktop-links a { color:rgba(255,255,255,.66);transition:color .2s var(--ease); }
+.unified-nav .desktop-links a::before { display:none; }
+.unified-nav .desktop-links a:hover svg,.unified-nav .desktop-links a:active { transform:none; }
+.unified-nav .desktop-links a::after,.unified-nav .desktop-links a.active::after { content:'';display:block;position:absolute;left:12px;right:12px;bottom:5px;height:1.5px;border-radius:2px;background:currentColor;transform:scaleX(0);opacity:0;transition:transform .28s var(--ease),opacity .2s var(--ease); }
+.unified-nav .desktop-links a:is(:hover,:focus-visible) { color:#fff; }
+.unified-nav .desktop-links a:is(:hover,:focus-visible)::after { transform:scaleX(1);opacity:.45; }
+.unified-nav .desktop-links a.active { color:#fff; }
+.unified-nav .desktop-links a.active::after { transform:scaleX(1);opacity:1; }
+.unified-nav .desktop-links a:focus-visible { outline:2px solid rgba(255,255,255,.6);outline-offset:2px;border-radius:6px; }
+.unified-nav .nav-actions .icon-button,.unified-nav .nav-signin { background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:rgba(255,255,255,.75);transition:color .2s var(--ease); }
+.unified-nav .nav-actions .icon-button:hover,.unified-nav .nav-signin:hover { background:transparent;color:#fff; }
+.unified-nav .nav-actions .icon-button:focus-visible,.unified-nav .nav-signin:focus-visible { outline:2px solid rgba(255,255,255,.6);outline-offset:2px; }
+@media(prefers-reduced-motion:reduce){ .unified-nav .desktop-links a::after { transition:none; } }
+/* The logo stays put on hover; it only brightens a touch. */
+.brand,.brand img { transition:opacity .18s var(--ease);transform:none!important; }
+.brand:is(:hover,:focus-visible) img { transform:none;filter:none;opacity:.85; }
+.brand::after { display:none; }
+
+/* Update dialog: the release notes scroll inside it. */
+.update-notes { max-height:min(48vh,420px);overflow-y:auto;padding-right:4px;font-size:13px;line-height:1.6;color:var(--text-2); }
+.update-notes h4 { margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--text-1); }
+.update-notes h4:first-child { margin-top:0; }
+.update-notes ul { display:grid;gap:6px;padding-left:18px;list-style:disc; }
+.update-notes p { margin:8px 0; }
+.update-notes strong { color:var(--text-1);font-weight:600; }
+.update-notes code { font-family:var(--font-mono,ui-monospace,monospace);font-size:12px; }

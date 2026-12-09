@@ -37,13 +37,14 @@ pub struct AppState {
     sidecar: Sidecar,
     torrents: Arc<Torrents>,
     mpv: Arc<Mpv>,
+    updates: Arc<crate::updater::Updater>,
     client: Client<HttpConnector, Body>,
 }
 
 impl AppState {
-    pub fn new(app: tauri::AppHandle, port: u16, sidecar: Sidecar, torrents: Arc<Torrents>, mpv: Arc<Mpv>) -> Self {
+    pub fn new(app: tauri::AppHandle, port: u16, sidecar: Sidecar, torrents: Arc<Torrents>, mpv: Arc<Mpv>, updates: Arc<crate::updater::Updater>) -> Self {
         let client = Client::builder(TokioExecutor::new()).build_http();
-        AppState { app, port, sidecar, torrents, mpv, client }
+        AppState { app, port, sidecar, torrents, mpv, updates, client }
     }
 }
 
@@ -71,6 +72,17 @@ async fn window_state(State(state): State<AppState>) -> Response<Body> {
     }
 }
 
+async fn update_status(State(state): State<AppState>) -> Response<Body> {
+    Json(state.updates.status()).into_response()
+}
+
+async fn update_install(State(state): State<AppState>) -> Response<Body> {
+    match state.updates.install_now() {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(error) => (StatusCode::CONFLICT, error.to_string()).into_response(),
+    }
+}
+
 async fn mpv_events(State(state): State<AppState>) -> Sse<impl tokio_stream::Stream<Item = Result<Event, Infallible>>> {
     let stream = BroadcastStream::new(state.mpv.subscribe())
         .filter_map(|line| line.ok().map(|line| Ok(Event::default().data(line))));
@@ -87,6 +99,8 @@ pub async fn serve(listener: tokio::net::TcpListener, state: AppState) -> anyhow
         .route("/desktop/mpv", post(mpv_command))
         .route("/desktop/mpv/events", get(mpv_events))
         .route("/desktop/window", get(window_state).post(window_command))
+        .route("/desktop/update", get(update_status))
+        .route("/desktop/update/install", post(update_install))
         .fallback(get(asset))
         .layer(middleware::from_fn_with_state(state.clone(), local_only))
         .with_state(state);

@@ -9,6 +9,7 @@ mod mpv;
 mod server;
 mod sidecar;
 mod torrent;
+mod updater;
 mod window;
 
 use std::sync::Arc;
@@ -37,6 +38,7 @@ fn main() {
         .init();
 
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let handle = app.handle().clone();
             let data_dir = app.path().app_local_data_dir()?;
@@ -56,8 +58,11 @@ fn main() {
             let player = mpv::Mpv::new(handle.clone(), &resource_dir, port);
             app.manage(sidecar.clone());
             app.manage(player.clone());
+            let updates = updater::Updater::new(handle.clone());
+            app.manage(updates.clone());
+            updates.watch();
 
-            let state = server::AppState::new(handle.clone(), port, sidecar, torrents, player);
+            let state = server::AppState::new(handle.clone(), port, sidecar, torrents, player, updates);
             tauri::async_runtime::spawn(async move {
                 let listener = tokio::net::TcpListener::from_std(listener).expect("listener");
                 if let Err(error) = server::serve(listener, state).await {
@@ -119,6 +124,10 @@ fn main() {
             }
         }
         if let RunEvent::Exit = event {
+            // Installs a downloaded update; it stops the sidecar and mpv first.
+            if let Some(updates) = handle.try_state::<Arc<updater::Updater>>() {
+                updates.install_on_exit();
+            }
             if let Some(sidecar) = handle.try_state::<sidecar::Sidecar>() {
                 sidecar.stop();
             }

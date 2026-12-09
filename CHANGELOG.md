@@ -3,6 +3,27 @@
 Desktop app releases. Each version's section becomes its GitHub release notes, so write it for
 the people installing the app.
 
+## [0.2.0] - 2026-12-10
+
+### Downloads
+
+- **Windows 10 and 11:** `A.D.MAX_0.2.0_x64-setup.exe`.
+- **macOS 12 or later, Apple Silicon:** `A.D.MAX_0.2.0_aarch64.dmg`. The app isn't signed yet: the first time, right-click the app and choose Open.
+- **Linux:** the `.AppImage` (make it executable and run it) or the `.deb` for Debian and Ubuntu.
+
+If you have 0.1.0, install this version once by hand. From now on the app updates itself.
+
+### What's new
+
+- **Automatic updates.** The app checks for a new version when it starts and every few hours,
+  downloads it in the background, and shows what changed. Restart to update right away, or it
+  installs when you close the app. On Linux this works with the AppImage; the `.deb` doesn't update itself.
+- The colour from the artwork now fills the whole page as you scroll, on every page, instead of
+  fading to black below the top. It's a little more vivid too.
+- Sharper hero artwork on large and high-resolution screens, at about the same download size.
+- Player settings use the same dark glass as the Sources panel.
+- A quieter navigation bar: items brighten with a thin underline on hover, and the logo no longer moves.
+
 ## [0.1.0] - 2026-12-09
 
 First desktop release of A&D MAX, for Windows, macOS (Apple Silicon) and Linux.

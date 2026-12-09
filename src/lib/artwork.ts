@@ -1,9 +1,23 @@
 export function artworkSize(url:string,size:string){return url?.replace(/(image\.tmdb\.org\/t\/p\/)(?:w\d+|original)\//,`$1${size}/`);}
-// Phones, tablets and small laptops never need more than 1280 px; large or high-density desktops do.
-const largeScreen=typeof window!=='undefined'&&window.innerWidth>=1024&&window.innerWidth*Math.min(window.devicePixelRatio||1,2)>1700;
+// TMDB has no backdrop between 1280 px and the 4K original (~2 MB). For screens that would stretch the
+// 1280 px copy, wsrv.nl (a free, open-source image CDN) resizes the original to a 1920 or 2560 px WebP of
+// roughly 250 or 430 KB: sharp, at about the weight of the 1280 px JPEG. Phones and tablets stay on TMDB's
+// 780/1280 px files. If the resizer fails, dropResizedCandidates falls back to TMDB's own sizes.
+const RESIZER='https://wsrv.nl/';
+const largeScreen=typeof window!=='undefined'&&window.innerWidth>=1024;
+const resized=(url:string,width:number)=>RESIZER+'?url='+encodeURIComponent(artworkSize(url,'original').replace(/^https?:\/\//,''))+'&w='+width+'&we&output=webp&q=80';
 export function artworkSet(url:string,kind:'poster'|'backdrop'='backdrop'){
   if(!url?.includes('image.tmdb.org/t/p/'))return undefined;
-  return (kind==='poster'?['w185','w342','w500','w780']:largeScreen?['w780','w1280','original']:['w780','w1280']).map(size=>`${artworkSize(url,size)} ${size==='original'?3840:size.slice(1)}w`).join(', ');
+  const sizes=kind==='poster'?['w185','w342','w500','w780']:['w780','w1280'];
+  const set=sizes.map(size=>artworkSize(url,size)+' '+size.slice(1)+'w');
+  if(kind==='backdrop'&&largeScreen)set.push(resized(url,1920)+' 1920w',resized(url,2560)+' 2560w');
+  return set.join(', ');
+}
+/** After a load error: removes the resized candidates so the image retries with TMDB's sizes. False if there were none. */
+export function dropResizedCandidates(image:HTMLImageElement){
+  if(!image.srcset.includes(RESIZER))return false;
+  image.srcset=image.srcset.split(', ').filter(candidate=>!candidate.startsWith(RESIZER)).join(', ');
+  return true;
 }
 export function paletteFromPixels(pixels:ArrayLike<number>){
   const bins=new Map<string,{r:number;g:number;b:number;weight:number}>();
