@@ -15,5 +15,5 @@ function ResumeCard({item}:{item:WatchProgress}){
 export default function ContinueWatching(){
   const {continuing}=usePlaybackHistory();
   if(!continuing.length)return null;
-  return <section className="content-section" aria-label="Continue watching"><header className="section-heading page-shell"><div><p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Continue watching</h2></div><Link className="view-all" to="/watch-history">History <ChevronRight size={15}/></Link></header><DraggableRail className="media-rail poster-rail">{continuing.slice(0,12).map(item=><ResumeCard key={item.content_type+item.content_id} item={item}/>)}</DraggableRail></section>;
+  return <section className="content-section" aria-label="Continue watching"><header className="section-heading page-shell"><div><h2>Continue watching</h2></div><Link className="view-all" to="/watch-history">History <ChevronRight size={15}/></Link></header><DraggableRail className="media-rail poster-rail">{continuing.slice(0,12).map(item=><ResumeCard key={item.content_type+item.content_id} item={item}/>)}</DraggableRail></section>;
 }

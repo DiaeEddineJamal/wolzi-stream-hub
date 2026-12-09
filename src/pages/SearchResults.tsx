@@ -71,10 +71,10 @@ export default function SearchResults(){
   const turnPage=(next:number)=>{setParams({q,page:String(next)});window.scrollTo(0,0);};
   const hasExtraFilters=genre!=='all'||minRating!=='all'||yearFilter!=='all'||sortBy!=='relevance';
 
-  return <MainLayout><div className="page-shell search-page"><header className="catalog-header"><div><p className="eyebrow">FOLLOW YOUR CURIOSITY</p><h1>Find your next story.</h1></div></header>
+  return <MainLayout><div className="page-shell search-page"><header className="catalog-header"><div><h1>Search</h1></div></header>
     <form className="search-field" onSubmit={e=>{e.preventDefault();setParams(input.trim()?{q:input.trim()}:{});}}>
       <Search size={22}/>
-      <input value={input} onChange={e=>setInput(e.target.value)} aria-label="Search titles" placeholder="Type to search movies, series, anime instantaneously…" />
+      <input value={input} onChange={e=>setInput(e.target.value)} aria-label="Search titles" placeholder="Search movies, series and anime" />
       {input&&<button type="button" className="text-muted-foreground hover:text-white" aria-label="Clear search" onClick={()=>{setInput('');setParams({});}}><X size={18}/></button>}
       <Button type="submit" disabled={!input.trim()}>Search</Button>
     </form>
@@ -83,16 +83,16 @@ export default function SearchResults(){
         {[['all','All titles'],['movie','Movies'],['tv','Series'],['anime','Anime']].map(([value,label])=><button key={value} className={value===filter?'active':''} aria-pressed={value===filter} onClick={()=>{setFilter(value);if(q)setParams({q});}}>{label}</button>)}
       </div>
       <div className="filter-selects">
-        <ChoiceSelect label="Genre" value={genre} onValueChange={setGenre} options={[{value:'all',label:'All Genres'},...MOVIE_GENRES.map(g=>({value:g.id,label:g.label}))]}/>
-        <ChoiceSelect label="Year" value={yearFilter} onValueChange={setYearFilter} options={[{value:'all',label:'All Years'},...[0,1,2].map(back=>({value:String(thisYear-back),label:String(thisYear-back)})),{value:'2020s',label:'2020s'},{value:'2010s',label:'2010s'},{value:'classic',label:'Before 2010'}]}/>
-        <ChoiceSelect label="Rating" value={minRating} onValueChange={setMinRating} options={[{value:'all',label:'Any Rating'},{value:'8',label:'★ 8.0+'},{value:'7',label:'★ 7.0+'},{value:'6',label:'★ 6.0+'}]}/>
-        <ChoiceSelect label="Sort by" value={sortBy} onValueChange={setSortBy} options={[{value:'relevance',label:'Best Match'},{value:'rating',label:'Highest Rated'},{value:'newest',label:'Newest First'},{value:'title',label:'Title A–Z'}]}/>
+        <ChoiceSelect label="Genre" value={genre} onValueChange={setGenre} options={[{value:'all',label:'All genres'},...MOVIE_GENRES.map(g=>({value:g.id,label:g.label}))]}/>
+        <ChoiceSelect label="Year" value={yearFilter} onValueChange={setYearFilter} options={[{value:'all',label:'All years'},...[0,1,2].map(back=>({value:String(thisYear-back),label:String(thisYear-back)})),{value:'2020s',label:'2020s'},{value:'2010s',label:'2010s'},{value:'classic',label:'Before 2010'}]}/>
+        <ChoiceSelect label="Rating" value={minRating} onValueChange={setMinRating} options={[{value:'all',label:'Any rating'},{value:'8',label:'★ 8.0+'},{value:'7',label:'★ 7.0+'},{value:'6',label:'★ 6.0+'}]}/>
+        <ChoiceSelect label="Sort by" value={sortBy} onValueChange={setSortBy} options={[{value:'relevance',label:'Best match'},{value:'rating',label:'Highest rated'},{value:'newest',label:'Newest first'},{value:'title',label:'Title A–Z'}]}/>
         {hasExtraFilters&&<Button variant="ghost" size="sm" onClick={()=>{setGenre('all');setMinRating('all');setYearFilter('all');setSortBy('relevance');}}>Reset</Button>}
       </div>
     </div>
-    {!q?<div className="empty-state"><Search size={32} className="text-muted-foreground"/><h2>So many stories. Start with a name.</h2><p>Results appear automatically as you type.</p></div>:results.isPending?<GridPageSkeleton/>:results.isError?<div className="empty-state"><h2>Search is taking a break.</h2><Button onClick={()=>results.refetch()}>Try again</Button></div>:<>
+    {!q?<div className="empty-state"><Search size={32} className="text-muted-foreground"/><h2>Search movies, series and anime</h2><p>Results appear automatically as you type.</p></div>:results.isPending?<GridPageSkeleton/>:results.isError?<div className="empty-state"><h2>Search is unavailable right now</h2><Button onClick={()=>results.refetch()}>Try again</Button></div>:<>
       <p className="mb-7 text-sm text-muted-foreground">{hasExtraFilters||filter==='anime'?`${filteredItems.length} on this page match your filters, out of ${results.data.total_results.toLocaleString()}`:results.data.total_results.toLocaleString()} results for “{q}”</p>
-      {filteredItems.length?<CatalogCards items={filteredItems}/>:<div className="empty-state"><h2>No matches this time.</h2><p>{(hasExtraFilters||filter==='anime')&&results.data.total_results>0?'Nothing on this page fits your filters. Try the next page or relax them.':'Try another title or relax your filters.'}</p></div>}
+      {filteredItems.length?<CatalogCards items={filteredItems}/>:<div className="empty-state"><h2>No matches</h2><p>{(hasExtraFilters||filter==='anime')&&results.data.total_results>0?'Nothing on this page fits your filters. Try the next page or relax them.':'Try another title or relax your filters.'}</p></div>}
       <div className="flex justify-center gap-4 py-8"><Button variant="secondary" disabled={page===1} onClick={()=>turnPage(page-1)}>Previous</Button><Button variant="secondary" disabled={page>=Math.min(results.data.total_pages,500)} onClick={()=>turnPage(page+1)}>Next</Button></div>
     </>}
   </div></MainLayout>;

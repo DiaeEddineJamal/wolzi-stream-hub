@@ -2,7 +2,7 @@ import { ChoiceSelect } from '@/components/ui/select';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Check, ChevronRight, Clock, Layers, Play, Plus, SkipForward, Sparkles, Star } from 'lucide-react';
+import { Check, ChevronRight, Clock, Layers, Play, Plus, SkipForward, Star } from 'lucide-react';
 import MainLayout from '@/layouts/MainLayout';
 import { useArtworkTheme } from '@/hooks/useArtworkTheme';
 import StreamingPlayer from '@/components/watch/StreamingPlayer';
@@ -72,9 +72,10 @@ function WatchSession(){
   const {choices,active}=playback;
   const subtitles=useSubtitles(type==='movie'?'movie':'series',imdb?streamId:undefined,active?.filename||[details.data?.title||details.data?.name,active?.name,active?.description].filter(Boolean).join(' '),imdb?streamId:type==='movie'?id:`${id}:${season}:${episode}`,active);
   const item=details.data?toMediaItem(details.data,type):null;
-  const theme=useArtworkTheme(item?.backdropUrl);
   useSEO({title:item?`Watch ${item.title}${type!=='movie'?` · S${season} E${episode}`:''} — A&D MAX`:'Watch — A&D MAX',description:item?.description,image:item?.backdropUrl});
   const currentEpisode=episodes.data?.episodes?.find((ep:any)=>ep.episode_number===episode);
+  // The page blur follows what is on screen: the playing episode still for series, the backdrop for films.
+  const theme=useArtworkTheme((type!=='movie'&&getBackdropUrl(currentEpisode?.still_path))||item?.backdropUrl);
   const nextInSeason=episodes.data?.episodes?.find((ep:any)=>ep.episode_number===episode+1);
   // The last episode of a season continues with the first episode of the next one.
   const nextSeason=useQuery({queryKey:['episodes',id,season+1],enabled:type!=='movie'&&!!episodes.data&&!nextInSeason&&season<(details.data?.number_of_seasons||0),queryFn:async()=>(await tmdbApi.getTVSeasonDetails(Number(id),season+1)).data});
@@ -143,7 +144,6 @@ function WatchSession(){
       <section className="apple-watch-hero">
         <div className="apple-watch-hero-main">
           <div className="apple-watch-kicker">
-            <span className="eyebrow">NOW STREAMING</span>
             {type!=='movie'&&<span className="apple-episode-pill">SEASON {season} · EPISODE {episode}</span>}
           </div>
           {logoUrl?<img src={logoUrl} alt={item?.title||''} className="apple-watch-logo"/>:<h1>{item?.title || (details.isError?'Title unavailable':'Opening title…')}</h1>}
@@ -159,8 +159,8 @@ function WatchSession(){
           <p className="apple-watch-synopsis">{currentEpisode?.overview||item?.description}</p>
         </div>
         <div className="apple-watch-actions">
-          {item&&<Button variant="secondary" className="rounded-full px-5" onClick={()=>toggle(item)} aria-pressed={has(item)}>{has(item)?<Check size={16}/>:<Plus size={16}/>}{has(item)?'In Up Next':'Add to Up Next'}</Button>}
-          <Button variant="secondary" className="rounded-full px-5" onClick={()=>setSourcesOpen(true)}><Layers size={16}/>Servers ({choices.length})</Button>
+          {item&&<Button variant="secondary" className="glass-button rounded-full px-5" onClick={()=>toggle(item)} aria-pressed={has(item)}>{has(item)?<Check size={16}/>:<Plus size={16}/>}{has(item)?'In Up Next':'Add to Up Next'}</Button>}
+          <Button variant="secondary" className="glass-button rounded-full px-5" onClick={()=>setSourcesOpen(true)}><Layers size={16}/>Servers ({choices.length})</Button>
           {next&&<Button className="rounded-full px-5" asChild><Link to={watchPath(type,id,next.season,next.episode_number)} state={{autoplay:true}}>Next Episode <SkipForward size={16}/></Link></Button>}
           {item&&<Button variant="ghost" className="rounded-full" asChild><Link to={`/${type}/${id}`}>Title Details <ChevronRight size={15}/></Link></Button>}
         </div>
@@ -171,7 +171,6 @@ function WatchSession(){
       {type!=='movie'&&<section className="apple-episodes-section">
         <header className="apple-episodes-header">
           <div>
-            <p className="eyebrow">EPISODES</p>
             <h2>Season {season} <span className="text-sm font-normal text-muted-foreground">({episodes.data?.episodes?.length||0} episodes)</span></h2>
           </div>
           <ChoiceSelect label="Select season" value={String(season)} onValueChange={value=>navigate(watchPath(type,id,Number(value),1))} options={(details.data?.seasons||[]).filter((s:any)=>s.season_number>0).map((s:any)=>({value:String(s.season_number),label:s.name}))}/>
@@ -186,7 +185,7 @@ function WatchSession(){
                 <img src={thumb} srcSet={artworkSet(thumb)} sizes="(max-width:767px) 76vw, 310px" alt="" loading="lazy" decoding="async"/>
                 <span className="apple-ep-shade"/>
                 <span className="apple-ep-play"><Play size={15} fill="currentColor"/></span>
-                {isCurrent&&<span className="apple-ep-playing-badge"><span className="episode-playing-icon" aria-hidden="true"><i/><i/><i/></span>NOW PLAYING</span>}
+                {isCurrent&&<span className="apple-ep-playing-badge"><span className="episode-playing-icon" aria-hidden="true"><i/><i/><i/></span>Now playing</span>}
                 {ep.runtime>0&&<span className="apple-ep-duration">{ep.runtime}m</span>}
                 {epProgress!=null&&epProgress>0&&<span className="apple-ep-progress"><i style={{width:`${Math.min(100,epProgress)}%`}}/></span>}
               </div>
@@ -201,7 +200,7 @@ function WatchSession(){
       </section>}
 
       {details.data?.credits?.cast?.length>0&&<section className="apple-cast-section">
-        <header className="section-heading"><div><p className="eyebrow">CAST & CREW</p><h2>Starring</h2></div></header>
+        <header className="section-heading"><div><h2>Starring</h2></div></header>
         <DraggableRail className="cast-rail apple-cast-rail">
           {details.data.credits.cast.slice(0,16).map((person:any)=><div key={person.id} className="apple-cast-card">
             <img src={getProfileUrl(person.profile_path)||'/poster-placeholder.svg'} alt={person.name} loading="lazy"/>
@@ -211,7 +210,7 @@ function WatchSession(){
         </DraggableRail>
       </section>}
 
-      {recommendations.length>0&&<div className="-mx-[var(--site-gutter)]"><ContentSection title="More Like This" eyebrow="RELATED ON A&D MAX" items={recommendations} landscape={false}/></div>}
+      {recommendations.length>0&&<div className="-mx-[var(--site-gutter)]"><ContentSection title="More like this" items={recommendations} landscape={false}/></div>}
     </div>
     <SourcePickerSheet {...pickerProps} open={sourcesOpen} onOpenChange={setSourcesOpen}/>
   </MainLayout>;

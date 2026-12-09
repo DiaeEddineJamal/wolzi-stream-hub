@@ -1,0 +1,159 @@
+/* Direction: a dark screening room. The chrome is neutral graphite and stays quiet; posters,
+   backdrops and stills carry the colour. Signature: the film-slate meta line (year, runtime,
+   rating) set in small mono with tabular figures wherever a title shows its details.
+   Loaded last, so these values win over the older layers. */
+:root {
+  --ink-bg:#141415;--ink-deep:#0f0f10;--ink-card:#19191b;--ink-raised:#232325;
+  --ink-line:rgba(237,237,237,.08);--ink-line-strong:rgba(237,237,237,.14);
+  --text-1:#ededed;--text-2:#a1a1a6;--text-3:#85858b;
+  --font-mono:'Cascadia Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  /* One radius scale: controls 10, cards 14, panels 16, chips stay pills. */
+  --radius-link:10px;--radius-card:16px;--radius-image:14px;--radius-input:10px;
+  --section-gap:64px;--card-padding:24px;
+}
+body { background:var(--ink-bg);color:var(--text-1);letter-spacing:0; }
+
+/* Type: hierarchy from size and colour, weights 400 to 600, tight tracking only on display sizes. */
+h1,h2,h3 { letter-spacing:-.01em; }
+.standard-page h1,.catalog-header h1,.apple-watch-hero h1 { font-weight:600;letter-spacing:-.02em;line-height:1.08; }
+.hero-display,.hero-editorial h1,.detail-content h1,.auth-story h1,.about-intro h1 { font-weight:600;letter-spacing:-.025em; }
+.section-heading h2,.feature-heading,.apple-episodes-header h2 { font-weight:600;letter-spacing:-.01em; }
+.empty-state h1,.empty-state h2 { font-size:24px;font-weight:600;letter-spacing:-.01em; }
+.card-image-title { font-weight:600;letter-spacing:-.02em; }
+.hero-description,.apple-watch-synopsis,.policy-section>p,.apple-ep-body p,.source-result strong,.settings-row p { letter-spacing:0; }
+
+/* Labels above headings: sentence case, quiet, readable. */
+.eyebrow,.hero-kicker,.episode-eyebrow,.cinema-menu-label,.cinema-next-eyebrow,.cinema-topbar span,
+.browse-sort-menu>p,.policy-number,.apple-ep-num,.apple-episode-pill,.apple-account-pill,
+.detail-about-grid dt,.policy-contents [data-slot=hook-sidebar-label] {
+  text-transform:none;letter-spacing:0;font-weight:500;
+}
+.eyebrow { font-size:13px;color:var(--text-2);margin-bottom:8px; }
+.detail-world .detail-content .eyebrow,.section-heading .eyebrow,.discovery-bar .eyebrow,.hero-editorial .eyebrow { font-size:13px;margin-bottom:8px;color:var(--text-2); }
+.episode-eyebrow,.apple-ep-num { font-size:12px;color:rgba(255,255,255,.72); }
+.detail-about-grid dt { font-size:12px;color:var(--text-3); }
+.cinema-menu-label { font-size:12px;color:var(--text-3); }
+.cinema-next-eyebrow,.cinema-topbar span { font-size:12px;color:rgba(255,255,255,.72); }
+.browse-sort-menu>p,.policy-number,.policy-contents [data-slot=hook-sidebar-label] { font-size:12px;color:var(--text-3); }
+.apple-episode-pill,.apple-account-pill { font-size:12px; }
+
+/* Signature: the slate line. */
+.hero-meta,.card-meta,.cinema-pause-meta,.apple-watch-badges,.apple-ep-duration,.episode-story-card small,.source-result-meta {
+  font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.hero-meta { font-size:13px;color:#d6d6da;gap:12px; }
+.hero-meta>span+span:before { margin-right:12px;color:var(--text-3); }
+.card-meta { font-size:12px;color:var(--text-2);gap:6px; }
+.card-meta>span { color:var(--text-3); }
+.card-rating { color:var(--text-2); }
+.cinema-pause-meta { font-size:12px; }
+.apple-watch-badges { font-size:13px; }
+
+/* Small text floors: nothing a viewer needs to read sits under 12px. */
+.card-caption h3 { font-size:14px;font-weight:500;letter-spacing:0; }
+.view-all { font-size:13px;color:var(--text-2); }
+.footer-links h3 { font-size:13px;font-weight:500; }
+.footer-links a { font-size:13px;color:var(--text-2); }
+.footer-links a:hover { color:var(--text-1); }
+.footer-top>div>p { font-size:13px;color:var(--text-3); }
+.footer-bottom { font-size:12px;color:var(--text-3); }
+.source-summary,.source-result p { font-size:12px; }
+.source-result>span,.source-picker>footer { font-size:12px; }
+.source-filters button { font-size:12px; }
+.addon-resource { font-size:11px; }
+.player-compatibility,.player-message p { font-size:13px; }
+.catalog-header p:not(.eyebrow) { font-size:15px;color:var(--text-2); }
+.empty-state p { color:var(--text-2); }
+
+/* Materials, after Windows 11. The poster blur behind the page is the wallpaper they sample.
+   Mica: panels that sit in the page (source list, settings, add-ons, sign in). Dark, mostly opaque,
+   lightly tinted by what is behind. Acrylic: things that float over the page or the video (menus,
+   dialogs, sheets, toasts). Thinner and more see-through, with grain. The liquid-glass nav and
+   dock keep their own lens effect; poster cards stay solid so the artwork is never frosted. */
+:root {
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  --mica-bg:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),rgba(22,22,24,.72);
+  --mica-filter:blur(60px) saturate(1.5);
+  --acrylic-bg:var(--grain),linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 45%),rgba(26,26,29,.6);
+  --acrylic-filter:blur(36px) saturate(1.8);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.auth-universe { background:none; }
+.source-picker,.settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents {
+  background:var(--mica-bg)!important;-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);
+  border:1px solid rgba(255,255,255,.07)!important;box-shadow:var(--glass-edge),0 12px 32px rgba(0,0,0,.22);
+}
+.settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.source-picker { border-radius:16px; }
+.glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-menu,.cinema-next-up,.source-sheet {
+  background:var(--acrylic-bg)!important;-webkit-backdrop-filter:var(--acrylic-filter);backdrop-filter:var(--acrylic-filter);
+  border:1px solid rgba(255,255,255,.1)!important;box-shadow:var(--glass-edge),0 24px 60px rgba(0,0,0,.45)!important;
+}
+/* Inside glass, controls are a tone step of the same material, not solid blocks. */
+.source-search,.source-picker .source-filters button[aria-pressed=true] { background:rgba(0,0,0,.26); }
+.source-search { border:1px solid rgba(255,255,255,.06); }
+.source-picker>header { border-bottom:1px solid rgba(255,255,255,.05); }
+.source-picker>footer { border-top-color:rgba(255,255,255,.05); }
+.source-result { background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.05);border-radius:10px;transition:background-color .2s var(--ease),border-color .2s var(--ease); }
+.source-result:hover { background:rgba(255,255,255,.055); }
+.source-result.active { background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+.auth-form-panel input:not([type=checkbox]),.settings-panel input:not([type=checkbox]):not([type=range]) { background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.08); }
+.search-field { background:var(--mica-bg);-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);border-color:rgba(255,255,255,.09);border-radius:12px;padding:8px 8px 8px 16px; }
+.search-field [data-slot=button] { border-radius:8px; }
+.editorial-band { background:var(--mica-bg);-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);border-block:1px solid var(--ink-line); }
+.editorial-band p:not(.eyebrow) { font-size:15px;color:var(--text-2); }
+@media(prefers-reduced-transparency:reduce){
+  .source-picker,.settings-panel,.addon-card,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents,.search-field,.editorial-band,
+  .glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-menu,.cinema-next-up,.source-sheet { background:#1b1b1d!important;backdrop-filter:none;-webkit-backdrop-filter:none; }
+}
+
+
+/* Controls share one radius; chips and the rail filters stay pills. */
+[data-slot=button] { border-radius:10px; }
+.source-search,.caption-search,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]) { border-radius:10px; }
+.browse-done { border-radius:10px; }
+.browse-filter-dialog.glass-popup { border-radius:20px; }
+.max-card-art,.apple-ep-card,.episode-card,.episode-story-card,.trailer-story-card { border-radius:14px; }
+.max-card-art>img,.episode-story-card>img,.trailer-story-card>img { border-radius:inherit; }
+@media(hover:hover) and (pointer:fine) and (min-width:768px) { .poster-rail .max-card-art { border-radius:14px; } }
+.source-picker,[role=dialog].cinema-menu.glass-popup,.source-sheet.glass-popup { border-radius:16px; }
+
+/* Motion: colour and surface changes only; the poster expansion stays, the image zoom goes. */
+.max-card:hover .max-card-art img { transform:none; }
+a,button { transition-timing-function:var(--ease); }
+
+@media(max-width:767px) {
+  .hero-meta { font-size:12px;gap:8px; }
+  .hero-meta>span+span:before { margin-right:8px; }
+  .card-meta { font-size:11px; }
+  .footer-links a,.footer-top>div>p { font-size:12px; }
+  .editorial-band p:not(.eyebrow) { font-size:13px; }
+  .eyebrow { font-size:12px; }
+}
+
+/* Page ambience: the current artwork, blurred and fading into the page body. Kept warmer and
+   more vivid than a plain dim blur, so the graphite chrome doesn't read cold. */
+.scene-ambience { position:absolute;inset:0 0 auto;height:100%;max-height:2100px;overflow:hidden;pointer-events:none;z-index:0;opacity:.9;mask-image:linear-gradient(#000 0%,#000 52%,#0009 72%,transparent); }
+.scene-ambience-art { position:absolute;inset:-6% -12% 0;background-size:cover;background-position:center 25%;filter:blur(90px) contrast(1.25) saturate(1.7) brightness(.52); }
+.ambience-in { animation:ambience-in 1.2s var(--ease) both; }
+@keyframes ambience-in { from { opacity:0; } }
+@media(max-width:767px){
+  .scene-ambience { max-height:1600px; }
+  /* Blur a quarter-size copy and scale it up: same look for a heavy blur, far less raster work. */
+  .scene-ambience-art { inset:auto;left:-30%;top:-3%;width:40%;height:25.75%;transform:scale(4);transform-origin:0 0;filter:blur(15px) contrast(1.25) saturate(1.7) brightness(.52); }
+}
+@media(prefers-reduced-motion:reduce){ .scene-ambience { transition:none; } .ambience-in { animation-duration:1ms; } }
+/* Episode cards: the still stays solid, the text block below it is Mica. */
+.apple-ep-card { background:var(--mica-bg);-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);border:1px solid rgba(255,255,255,.07);box-shadow:var(--glass-edge);border-radius:14px;overflow:hidden; }
+.apple-episodes-header h2 { white-space:nowrap; }
+.apple-episodes-header [data-slot=select-trigger],.apple-episodes-header button[role=combobox] { max-width:220px; }
+/* Secondary actions over the page: Acrylic pills. The primary action stays solid white. */
+.glass-button[data-slot=button] {
+  background:var(--grain),linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 55%),rgba(30,30,34,.45);
+  -webkit-backdrop-filter:var(--acrylic-filter);backdrop-filter:var(--acrylic-filter);
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.25);color:var(--text-1);
+  transition:background-color .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+.glass-button[data-slot=button]:hover { background:var(--grain),linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 55%),rgba(40,40,44,.5);border-color:rgba(255,255,255,.2); }
+.glass-button[data-slot=button][aria-pressed=true] { border-color:rgba(255,255,255,.26); }
+@media(prefers-reduced-transparency:reduce){ .glass-button[data-slot=button] { background:#2a2a2d;backdrop-filter:none;-webkit-backdrop-filter:none; } }

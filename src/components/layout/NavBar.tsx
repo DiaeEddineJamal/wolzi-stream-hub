@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Menu, User, House, Clapperboard, Tv, Sparkles, Bookmark, Puzzle, Download, Play, ArrowUpRight, X } from 'lucide-react';
+import { Search, Menu, User, House, Clapperboard, Tv, Drama, Bookmark, Puzzle, Download, Play, ArrowUpRight, X } from 'lucide-react';
 import { openInstall, useInstall } from '@/lib/install';
 import tmdbApi from '@/integrations/api/tmdb';
 import { toMediaItem, watchPath } from '@/lib/media';
@@ -11,7 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import GlassSurface from '@/components/vendor/reactbits/GlassSurface';
-const links=[{to:'/',title:'Discover',Icon:House},{to:'/movies',title:'Movies',Icon:Clapperboard},{to:'/tv-series',title:'Series',Icon:Tv},{to:'/anime',title:'Anime',Icon:Sparkles},{to:'/library',title:'My List',Icon:Bookmark},{to:'/addons',title:'Add-ons',Icon:Puzzle}];
+const links=[{to:'/',title:'Discover',Icon:House},{to:'/movies',title:'Movies',Icon:Clapperboard},{to:'/tv-series',title:'Series',Icon:Tv},{to:'/anime',title:'Anime',Icon:Drama},{to:'/library',title:'My List',Icon:Bookmark},{to:'/addons',title:'Add-ons',Icon:Puzzle}];
 export default function NavBar(){
   const {isLoggedIn}=useAuth();
   const [search,setSearch]=useState(false),[menu,setMenu]=useState(false),[query,setQuery]=useState(''),[debounced,setDebounced]=useState('');

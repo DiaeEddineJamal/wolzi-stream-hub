@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bookmark, Camera, Check, ChevronRight, Clock, Film, History, LogOut, Pencil, Play, Puzzle, Server, ShieldCheck, Sparkles, Trash2, ZoomIn } from 'lucide-react';
+import { Bookmark, Camera, Check, ChevronRight, Clock, Film, History, LogOut, Pencil, Play, Puzzle, Server, ShieldCheck, Trash2, ZoomIn } from 'lucide-react';
 import { toast } from 'sonner';
 import MainLayout from '@/layouts/MainLayout';
 import { Button } from '@/components/ui/button';
@@ -97,7 +97,7 @@ export default function Profile(){
           <span className="profile-avatar-badge" aria-hidden="true"><Camera size={14}/></span>
         </div>
         <div className="apple-profile-copy">
-          <span className="apple-account-pill"><Sparkles size={11}/>A&D MAX ACCOUNT</span>
+          <span className="apple-account-pill">A&D MAX account</span>
           <div className="profile-title-row"><h1>{name}</h1><button type="button" className="profile-edit-trigger" aria-label="Edit username" onClick={()=>{nameInput.current?.focus();nameInput.current?.select();}}><Pencil size={14}/></button></div>
           <p className="apple-profile-email">{user.email}</p><p className="apple-profile-member">Member since {since}</p>
         </div>
@@ -110,7 +110,7 @@ export default function Profile(){
     </section>
 
     {continuing.length>0&&<section className="profile-group">
-      <div className="profile-group-head"><h2>Up Next · Continue Watching</h2><Link to="/watch-history">See all <ChevronRight size={14}/></Link></div>
+      <div className="profile-group-head"><h2>Continue watching</h2><Link to="/watch-history">See all <ChevronRight size={14}/></Link></div>
       <div className="profile-resume">{continuing.slice(0,4).map(item=><Link key={item.content_type+item.content_id} to={watchPath(item.content_type,item.content_id,item.season||1,item.episode||1)} className="resume-row">
         <span className="resume-art"><img src={art(item)} alt="" loading="lazy"/><i style={{width:`${Math.min(100,item.progress_percent)}%`}}/></span>
         <span className="resume-text"><strong>{item.title}</strong><small>{item.season&&item.episode?`S${item.season} · E${item.episode} · `:''}{remaining(item)}</small></span>
@@ -119,7 +119,7 @@ export default function Profile(){
     </section>}
 
     {saved.length>0&&<section className="profile-group">
-      <div className="profile-group-head"><h2>Saved in My List</h2><Link to="/library">Open Library <ChevronRight size={14}/></Link></div>
+      <div className="profile-group-head"><h2>My List</h2><Link to="/library">Open Library <ChevronRight size={14}/></Link></div>
       <DraggableRail className="media-rail poster-rail apple-profile-rail">
         {saved.slice(0,8).map(item=><MediaCard key={item.mediaType+item.id} {...item} landscape={false}/>)}
       </DraggableRail>
@@ -127,7 +127,7 @@ export default function Profile(){
 
     <div className="apple-profile-grid">
       <section className="profile-group">
-        <div className="profile-group-head"><h2>Account & Identity</h2></div>
+        <div className="profile-group-head"><h2>Account</h2></div>
         <div className="profile-list">
           <div className="profile-item profile-photo-row">
             <span className="profile-thumb">{avatar}</span>
@@ -147,7 +147,7 @@ export default function Profile(){
       </section>
 
       <section className="profile-group">
-        <div className="profile-group-head"><h2>Playback & Library</h2></div>
+        <div className="profile-group-head"><h2>Playback</h2></div>
         <div className="profile-list">
           <Link className="profile-item" to="/library"><Bookmark size={18}/><span className="profile-item-text"><strong>My List</strong><small>Saved movies, series, and anime</small></span><span className="profile-item-value">{saved.length}</span><ChevronRight size={16}/></Link>
           <Link className="profile-item" to="/watch-history"><History size={18}/><span className="profile-item-text"><strong>Watch History</strong><small>Resume where you left off</small></span><span className="profile-item-value">{history.length}</span><ChevronRight size={16}/></Link>

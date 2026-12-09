@@ -508,7 +508,7 @@ public licenses.
 
 Creative Commons may be contacted at creativecommons.org.
 ## React Bits
-Particles and GlassSurface copied from https://github.com/DavidHDev/react-bits (TypeScript + CSS). License: MIT + Commons Clause. Full license follows.
+GlassSurface copied from https://github.com/DavidHDev/react-bits (TypeScript + CSS). License: MIT + Commons Clause. Full license follows.
 
 MIT + Commons Clause License Condition v1.0
 
@@ -553,3 +553,15 @@ Copyright (c) 2026 ReactDrops. ReactDrops Component License 1.0.
 The complete license is retained at the top of each file in
 src/components/vendor/reactdrops/. Used as an integrated part of A&D MAX.
 Local adaptation: added a renderer-ready callback for launch timing.
+
+## mpv (desktop app only)
+
+The Windows app ships `mpv.exe` (build from https://github.com/shinchiro/mpv-winbuild-cmake, mpv
+https://mpv.io, source https://github.com/mpv-player/mpv). It runs as a separate program that the app
+starts and controls over its JSON IPC; it is not linked into the app.
+
+This mpv build is licensed under the GNU General Public License, version 2 or later (it includes
+GPL components such as FFmpeg built with GPL options). The license text is at
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html. The corresponding source code is available
+from the projects above. Contact the app's publisher for a copy of the exact sources of the
+shipped build.

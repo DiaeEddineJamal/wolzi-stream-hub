@@ -407,6 +407,14 @@ assert.deepEqual(sync.parseVttCues('WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\n
   assert.ok(pal&&Math.abs(pal.scale-25/23.976)<1e-9&&Math.abs(pal.offset-1)<=.3,'corrects PAL frame-rate drift');
   assert.equal(sync.estimateAlignment(script(),hear(cues,0,1,0,300)),undefined,'never aligns an unrelated release');
   assert.equal(sync.estimateAlignment(cues,hear(cues,0,1,0,40)),undefined,'waits for enough dialogue');
+  // Desktop mpv measurements: lines spoken over a score that swells and fades every 20-40 s.
+  const overMusic=(cues,offset,from,to)=>{const timeline=new sync.SpeechTimeline('contrast'),shown=cues.map(c=>({start:c.start+offset,end:c.end+offset}));let bed=-55,next=from;for(let t=from;t<to;t+=.1){if(t>=next){bed=rand()<.5?-55+4*gauss():-32+3*gauss();next=t+20+rand()*20;}const speaking=shown.some(c=>t>=c.start+.2*gauss()&&t<c.end-.3+.2*gauss())&&rand()<.85;timeline.record(t,Math.max(bed+2*gauss(),speaking?bed+9+3*gauss():-Infinity));}return timeline;};
+  const mpvLate=sync.estimateAlignment(cues,overMusic(cues,3.1,0,240));
+  assert.ok(mpvLate&&Math.abs(mpvLate.offset-3.1)<=.2,'contrast mode finds the delay of lines spoken over music');
+  assert.equal(sync.estimateAlignment(script(),overMusic(cues,0,0,300)),undefined,'contrast mode never aligns an unrelated release');
+  assert.equal(sync.estimateAlignment(cues,overMusic(cues,0,0,40)),undefined,'contrast mode waits for enough dialogue');
+  // 100 s heard, but only a few lines fall inside it: never a confident guess from so little dialogue.
+  assert.equal(sync.estimateAlignment(cues.filter(c=>c.start<20||c.start>=100),overMusic(cues,0,0,100)),undefined,'contrast mode needs enough heard lines');
 }
 assert.equal(subtitles.stripSubtitleAds('WEBVTT\n\n1\n00:00:00.130 --> 00:00:05.320\nDo you want subtitles for any video?\n\n2\n00:00:07.000 --> 00:00:09.000\nHello\n'),'WEBVTT\n\n2\n00:00:07.000 --> 00:00:09.000\nHello\n');
 console.log('Stremio protocol, source verification, service conversion, trust boundaries, routing, and recovery checks passed.');
@@ -491,7 +499,8 @@ assert.equal(matchesTrendingFilters({...trendingMovie,media_type:'tv',genre_ids:
   // Indian-language dubs are hidden; ordinary titles and hosts are not caught by short codes.
   const {isIndianLanguageStream:indian}=await load('src/lib/stream-language.ts');
   for(const value of ['VidZee · v6:Hindi','Movie.2024.HINDI.Dubbed.720p','Tamil HD','[Telugu + Eng]','https://cdn.example/movies/hindi/master.m3u8'])assert.equal(indian(value),true,value);
-  for(const value of ['VidZee · dcloud','Hotel Transylvania 1080p','The Matrix Teljes','https://tel.example/x.m3u8','https://cdn.example/a.m3u8?tok=hindi'])assert.equal(indian(value),false,value);
+  for(const value of ['🇮🇳 / 🇬🇧','Movie.2023.1080p.Hin-Eng.mkv','The.Matrix.Tamil.Dubbed.mkv','Bollywood Hits'])assert.equal(indian(value),true,value);
+  for(const value of ['Shinhin Graham 1080p','Adaptive / Multi-Quality','https://cdn.example/within.mkv','VidZee · dcloud','Hotel Transylvania 1080p','The Matrix Teljes','https://tel.example/x.m3u8','https://cdn.example/a.m3u8?tok=hindi'])assert.equal(indian(value),false,value);
 }
 {
   // Subtitle length must fit the video: a longer file is another cut; a PAL file fits only rescaled.

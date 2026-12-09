@@ -11,7 +11,9 @@ function loadCues(src:string){
   }
   return cueCache.get(src)!;
 }
-export const trackSource=(media:HTMLVideoElement|null,track?:TextTrack)=>media&&track?Array.from(media.querySelectorAll('track')).find(element=>element.track===track)?.src:undefined;
+// The desktop app's mpv adapter (src/lib/mpv-media.ts) has no <track> elements; its downloaded tracks carry src.
+const isMpv=(media:HTMLVideoElement|null)=>!!(media as {isMpv?:boolean}|null)?.isMpv;
+export const trackSource=(media:HTMLVideoElement|null,track?:TextTrack)=>media&&track?(isMpv(media)?(track as TextTrack&{src?:string}).src:Array.from(media.querySelectorAll('track')).find(element=>element.track===track)?.src):undefined;
 
 // Listens to the playing audio (never rerouting it) and records speech energy against the media clock.
 function useSpeechTimeline(media:HTMLVideoElement|null,enabled:boolean){
@@ -20,6 +22,13 @@ function useSpeechTimeline(media:HTMLVideoElement|null,enabled:boolean){
   useEffect(()=>{
     timeline.current=new SpeechTimeline();setSupported(true);
     if(!media||!enabled)return;
+    if(isMpv(media)){
+      // mpv measures the voice band itself and stamps each sample with its stream time.
+      timeline.current=new SpeechTimeline('contrast');
+      const onSpeech=(event:Event)=>{for(const [time,energy] of (event as CustomEvent<[number,number][]>).detail)timeline.current.record(time,energy);};
+      media.addEventListener('admax:speech',onSpeech);
+      return()=>media.removeEventListener('admax:speech',onSpeech);
+    }
     const capture=(media as CaptureVideo).captureStream,AudioCtx=window.AudioContext;
     // Firefox's mozCaptureStream silences the element, so only the standard capture API is used.
     if(typeof capture!=='function'||!AudioCtx){setSupported(false);return;}

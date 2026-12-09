@@ -76,7 +76,7 @@ export default function Catalog({type}:{type:MediaType}){
   const featured=(popular.data||[]).filter(item=>item.backdropUrl).slice(0,6).map(item=>({...item,imageUrl:item.backdropUrl,description:item.description||'',ctaLink:'/'+item.mediaType+'/'+item.id}));
   const base=type==='movie'?'/movies':type==='anime'?'/view-all/anime':'/tv';
   return <MainLayout theme={theme}><div className="home-world catalog-world">
-    {popular.isPending?<HeroSkeleton/>:popular.isError?<div className="hero-skeleton empty-state"><h1>The stories will be right back.</h1><Button onClick={()=>popular.refetch()}>Retry {title.toLowerCase()}</Button></div>:<HeroBanner key={type} featuredItems={featured} onThemeChange={setTheme}/>}
+    {popular.isPending?<HeroSkeleton/>:popular.isError?<div className="hero-skeleton empty-state"><h1>The catalog didn’t load</h1><Button onClick={()=>popular.refetch()}>Retry {title.toLowerCase()}</Button></div>:<HeroBanner key={type} featuredItems={featured} onThemeChange={setTheme}/>}
     <section className="page-shell pt-8">
       <BrowseFilters title={title} genre={genre} genres={genres} onGenreChange={value=>{setGenre(value);setPage(1);}}
         fields={[
@@ -88,17 +88,17 @@ export default function Catalog({type}:{type:MediaType}){
         onReset={()=>{setGenre('all');setYear('all');setMinRating('all');setSortBy('popularity.desc');setLang('all');setPage(1);}}/>
     </section>
     {hasFilters?<section className="page-shell py-4">
-      <header className="section-heading"><div><p className="eyebrow">FILTERED {title.toUpperCase()}</p><h2>{genres.find(g=>g.id===genre)?.label||`All ${title}`}</h2></div><span className="text-xs text-muted-foreground">{filtered.data?.totalResults?.toLocaleString()||0} titles</span></header>
-      {filtered.isPending?<GridPageSkeleton count={18}/>:filtered.isError?<div className="empty-state"><h2>Could not load filtered {title.toLowerCase()}.</h2><Button onClick={()=>filtered.refetch()}>Try again</Button></div>:filtered.data.items.length?<>
+      <header className="section-heading"><div><p className="eyebrow">Filtered {title.toLowerCase()}</p><h2>{genres.find(g=>g.id===genre)?.label||`All ${title}`}</h2></div><span className="text-xs text-muted-foreground">{filtered.data?.totalResults?.toLocaleString()||0} titles</span></header>
+      {filtered.isPending?<GridPageSkeleton count={18}/>:filtered.isError?<div className="empty-state"><h2>Could not load filtered {title.toLowerCase()}</h2><Button onClick={()=>filtered.refetch()}>Try again</Button></div>:filtered.data.items.length?<>
         <CatalogCards items={filtered.data.items}/>
         <div className="flex justify-center items-center gap-5 py-6"><Button variant="secondary" disabled={page===1} onClick={()=>{setPage(p=>p-1);window.scrollTo(0,380);}}>Previous</Button><span className="text-xs text-muted-foreground">Page {page} of {Math.max(1,Math.min(500,filtered.data.totalPages))}</span><Button variant="secondary" disabled={page>=Math.min(500,filtered.data.totalPages)} onClick={()=>{setPage(p=>p+1);window.scrollTo(0,380);}}>Next</Button></div>
-      </>:<div className="empty-state"><h2>No titles match these filters.</h2><p>Try adjusting the genre, year, or rating.</p></div>}
+      </>:<div className="empty-state"><h2>No titles match these filters</h2><p>Try adjusting the genre, year, or rating.</p></div>}
     </section>:<>
-      <SpotlightCarousel viewMoreLink={base+'/popular'} items={(popular.data||[]).filter(item=>item.backdropUrl).slice(0,8)}/>
-      <ContentSection title={type==='movie'?'In cinemas':type==='anime'?'Anime everyone’s talking about':'Series everyone’s talking about'} eyebrow={title.toUpperCase()} items={popular.data||[]} loading={popular.isPending} landscape={false} viewMoreLink={type==='movie'?'/movies/now-playing':base+'/popular'}/>
-      <ContentSection title={type==='movie'?'The films that stay with you':type==='anime'?'Extraordinary worlds':'One more unforgettable episode'} eyebrow="HIGHLY RATED" items={rated.data||[]} loading={rated.isPending} landscape={false} viewMoreLink={base+'/top-rated'}/>
+      <SpotlightCarousel note={`Most popular ${title.toLowerCase()} right now`} viewMoreLink={base+'/popular'} items={(popular.data||[]).filter(item=>item.backdropUrl).slice(0,8)}/>
+      <ContentSection title={type==='movie'?'In cinemas':type==='anime'?'Anime everyone’s talking about':'Series everyone’s talking about'} items={popular.data||[]} loading={popular.isPending} landscape={false} viewMoreLink={type==='movie'?'/movies/now-playing':base+'/popular'}/>
+      <ContentSection title={type==='movie'?'The films that stay with you':type==='anime'?'Extraordinary worlds':'One more unforgettable episode'} items={rated.data||[]} loading={rated.isPending} landscape={false} viewMoreLink={base+'/top-rated'}/>
       {rated.isError&&<div className="page-shell"><Button variant="secondary" onClick={()=>rated.refetch()}>Reload top rated</Button></div>}
-      <ContentSection title={type==='movie'?'Coming to the big screen':type==='anime'?'Fresh from Japan':'Fresh stories to settle into'} eyebrow="SOMETHING NEW" items={fresh.data||[]} loading={fresh.isPending} landscape={false} viewMoreLink={type==='tv'?undefined:base+(type==='anime'?'/on-air':'/upcoming')}/>
+      <ContentSection title={type==='movie'?'Coming to the big screen':type==='anime'?'Fresh from Japan':'Fresh stories to settle into'} items={fresh.data||[]} loading={fresh.isPending} landscape={false} viewMoreLink={type==='tv'?undefined:base+(type==='anime'?'/on-air':'/upcoming')}/>
       {fresh.isError&&<div className="page-shell"><Button variant="secondary" onClick={()=>fresh.refetch()}>Reload new stories</Button></div>}
     </>}
   </div></MainLayout>;

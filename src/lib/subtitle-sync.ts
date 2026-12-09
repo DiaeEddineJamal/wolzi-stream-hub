@@ -5,7 +5,7 @@ export interface SubtitleAlignment {offset:number;scale:number;score:number;conf
 export const SYNC_STEP=0.1;
 // PAL speed-up and NTSC pulldown are the usual causes of subtitles that drift over a whole video.
 export const FRAME_RATIOS=[1,25/23.976,23.976/25,25/24,24/25,24/23.976,23.976/24];
-const MIN_OBSERVED=60,MAX_SAMPLES=3000,COARSE=0.25,FINE=0.05;
+const MIN_OBSERVED=60,MAX_SAMPLES=3000,COARSE=0.25,FINE=0.05,MIN_HEARD_LINES=10;
 
 const clockTime=(value:string)=>{const parts=value.replace(',','.').split(':').map(Number);return parts.reduce((total,part)=>total*60+part,0);};
 const TIMING=/^\s*((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})\s*-->\s*((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})/;
@@ -23,8 +23,15 @@ export function parseVttCues(text:string):SyncCue[]{
   return cues.sort((a,b)=>a.start-b.start);
 }
 
+// 'floor': loudness above the quiet floor of each 10 s stretch (tuned for the browser's analyser).
+// 'contrast': loudness above the median of the surrounding 3 s, which keeps lines spoken over music
+// or ambience distinct; used for the desktop app's mpv measurements.
+export type SpeechActivityMode='floor'|'contrast';
+const CONTRAST_HALF_WINDOW=15; // bins (1.5 s) each side
+
 export class SpeechTimeline {
   private bins=new Map<number,{sum:number;count:number}>();
+  constructor(readonly mode:SpeechActivityMode='floor'){}
   record(time:number,energy:number){
     if(!Number.isFinite(time)||time<0||!Number.isFinite(energy))return;
     const bin=Math.floor(time/SYNC_STEP),entry=this.bins.get(bin);
@@ -35,6 +42,16 @@ export class SpeechTimeline {
   // Speech likelihood per observed bin, relative to the local noise floor so loud scenes don't dominate.
   activity(){
     const bins=[...this.bins.keys()].sort((a,b)=>a-b),energy=bins.map(bin=>{const entry=this.bins.get(bin)!;return entry.sum/entry.count;});
+    if(this.mode==='contrast'){
+      let from=0,to=0;
+      const values=bins.map((bin,i)=>{
+        while(bins[from]<bin-CONTRAST_HALF_WINDOW)from++;
+        while(to<bins.length&&bins[to]<=bin+CONTRAST_HALF_WINDOW)to++;
+        const around=energy.slice(from,to).sort((a,b)=>a-b),median=around[Math.floor(around.length/2)];
+        return Math.max(0,Math.min(1,(energy[i]-median-1)/6));
+      });
+      return {times:bins.map(bin=>(bin+.5)*SYNC_STEP),values};
+    }
     const chunks=new Map<number,number[]>();
     bins.forEach((bin,i)=>{const chunk=Math.floor(bin/100);if(!chunks.has(chunk))chunks.set(chunk,[]);chunks.get(chunk)!.push(energy[i]);});
     const floors=new Map<number,number>();
@@ -90,7 +107,14 @@ export function estimateAlignment(cues:SyncCue[],timeline:SpeechTimeline,maxOffs
     if(scale!==1&&score<unscaled*1.1+.02)continue;
     if(!best||score>best.score)best={offset:Math.round(offset*100)/100,scale,score,confidence:Math.max(0,confidence),observed:timeline.observed};
   }
-  return best&&best.score>=.12&&best.confidence>=.5?best:undefined;
+  if(!best||best.score<.12)return undefined;
+  // A peak pinned to the edge of the search range means the true offset was never inside it.
+  if(Math.abs(best.offset)>maxOffset-1)return undefined;
+  // Only lines that land on audio actually heard are evidence; a handful can line up with anything.
+  const heard=cues.filter(cue=>{const start=cue.start*best!.scale+best!.offset;return start>=times[0]&&start<=times[n-1];}).length;
+  if(heard<MIN_HEARD_LINES)return undefined;
+  // Contrast activity reacts to every loud moment, so chance alignments score a little higher there.
+  return best.confidence>=(timeline.mode==='contrast'?.56:.5)?best:undefined;
 }
 
 // How well a subtitle file's length fits the video, before any audio is heard. The last line must

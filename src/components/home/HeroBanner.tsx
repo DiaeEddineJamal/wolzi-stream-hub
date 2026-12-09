@@ -62,7 +62,7 @@ export default function HeroBanner({featuredItems,onThemeChange}:{featuredItems:
     {/* Keyed CSS fade-in (no exit): framer's exit/enter briefly snapped the outgoing title back to full opacity. */}
     <motion.div key={frameKey} className={'hero-editorial page-shell'+(previous?' hero-copy-in':'')} style={{x:copyX}}>
       <img className="hero-poster" src={current.posterUrl||current.imageUrl} srcSet={artworkSet(current.posterUrl,'poster')} sizes="(max-width:767px) 112px, 240px" alt="" width={240} height={360}/>
-      <div className="hero-story-copy"><p className="hero-kicker">A&D MAX SPOTLIGHT</p>
+      <div className="hero-story-copy">
         <h1>{logo?<img src={getPosterUrl(logo.file_path,'w500')} alt={current.title} className="hero-title-art"/>:current.title}</h1>
         <div className="hero-meta"><span>{current.year}</span>{current.rating>0&&<span>★ {current.rating.toFixed(1)}</span>}<span>{type==='movie'?'Film':type==='anime'?'Anime':'Series'}</span></div>
         <p className="hero-description">{current.description}</p>

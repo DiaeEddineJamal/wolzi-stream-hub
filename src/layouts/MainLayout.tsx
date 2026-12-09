@@ -2,11 +2,11 @@ import { useEffect } from 'react';
 import type { CSSProperties } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import NavBar from '@/components/layout/NavBar';
+import SceneAmbience from '@/components/layout/SceneAmbience';
 import Footer from '@/components/layout/Footer';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import InstallApp from '@/components/layout/InstallApp';
 import { StremioServiceModal } from '@/components/watch/StreamingServiceSettings';
-import SceneAmbience from '@/components/layout/SceneAmbience';
 export default function MainLayout({ children, theme }: { children: React.ReactNode; theme?:CSSProperties }) {
   const { pathname } = useLocation(), navigation = useNavigationType();
   // POP is Back/Forward: the browser restores the previous scroll position itself.
