@@ -62,7 +62,7 @@ jobs:
           - os: macos-latest
             args: --bundles app,dmg
           - os: ubuntu-22.04
-            args: --bundles deb,appimage
+            args: --bundles deb,appimage --verbose
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -87,6 +87,8 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # linuxdeploy's bundled strip cannot read newer ELF sections and aborts the AppImage.
+          NO_STRIP: true
           # Baked into the UI and the bundled playback service, as in the website build.
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
