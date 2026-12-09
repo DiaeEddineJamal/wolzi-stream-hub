@@ -9,8 +9,8 @@ First desktop release of A&D MAX, for Windows, macOS (Apple Silicon) and Linux.
 
 ### Downloads
 
-- **Windows 10 and 11:** `A&D MAX_0.1.0_x64-setup.exe`. Installs for your user only, no admin rights needed.
-- **macOS 12 or later, Apple Silicon:** the `.dmg`. The app isn't signed yet: the first time, right-click the app and choose Open.
+- **Windows 10 and 11:** `A.D.MAX_0.1.0_x64-setup.exe`. Installs for your user only, no admin rights needed.
+- **macOS 12 or later, Apple Silicon:** `A.D.MAX_0.1.0_aarch64.dmg`. The app isn't signed yet: the first time, right-click the app and choose Open.
 - **Linux:** the `.AppImage` (make it executable and run it) or the `.deb` for Debian and Ubuntu.
 
 ### What's in it
