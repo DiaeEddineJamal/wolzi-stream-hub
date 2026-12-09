@@ -22,6 +22,8 @@ export interface StreamChoice extends SubtitleVideo { id: string; name: string; 
 // Set by the desktop app (src-tauri) before the page loads. Its built-in service streams torrents,
 // and WebView2 decodes most MKV/H.264/HEVC files itself, so direct play is tried before conversion.
 export const isDesktopApp=()=>(globalThis as {__ADMAX_DESKTOP__?:boolean}).__ADMAX_DESKTOP__===true;
+/** The desktop build ships mpv (Windows only, for now); elsewhere the webview plays everything. */
+export const hasBuiltInMpv=()=>(globalThis as {__ADMAX_MPV__?:boolean}).__ADMAX_MPV__===true;
 export function httpsUrl(value: string): string {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Use an HTTPS URL without embedded credentials.');

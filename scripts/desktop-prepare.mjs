@@ -107,6 +107,12 @@ if (process.platform === 'win32' && !existsSync(join(mpvDir, 'mpv.exe'))) {
   rmSync(work, { recursive: true, force: true });
 }
 
+// tauri.conf.json bundles resources/mpv/ on every platform; macOS and Linux play in the webview.
+if (process.platform !== 'win32') {
+  mkdirSync(mpvDir, { recursive: true });
+  writeFileSync(join(mpvDir, 'README.txt'), 'mpv is bundled on Windows only. This build plays video in the system webview.\n');
+}
+
 console.log('› Copying the Node runtime');
 cpSync(process.execPath, join(out, process.platform === 'win32' ? 'node.exe' : 'node'));
 

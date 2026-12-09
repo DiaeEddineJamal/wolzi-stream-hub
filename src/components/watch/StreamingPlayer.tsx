@@ -3,7 +3,7 @@ import type Hls from 'hls.js';
 import { Download, ExternalLink, RotateCcw, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import LoadingState from '@/components/primitives/LoadingState';
-import { hlsPlaybackUrl, isDesktopApp, isNativeVideoUrl, type StreamChoice } from '@/integrations/api/stremio';
+import { hlsPlaybackUrl, hasBuiltInMpv, isDesktopApp, isNativeVideoUrl, type StreamChoice } from '@/integrations/api/stremio';
 import { openServiceSetup } from '@/hooks/useStreamingService';
 import { decodeSubtitle, normalizeLangCode, subtitleBlobUrl, subtitleLanguage, subtitleUrl, toWebVTT, type SubtitleTrack } from '@/lib/subtitles';
 import { playbackBufferConfig, touchPlayerQuery } from '@/lib/mobile-player';
@@ -29,7 +29,7 @@ export default function StreamingPlayer({originalAudioLanguage,source,title,stor
   const isHls=!!playbackUrl&&/\.m3u8(?:[?#]|$)/i.test(playbackUrl);
   // Desktop app: mpv plays what WebView2 can't decode, under these same controls (src/lib/mpv-media.ts).
   const [mpvId,setMpvId]=useState<string>();
-  const useMpv=!!(safe&&playbackUrl&&!isHls&&isDesktopApp()&&(mpvId===source.id||prefersMpv(playbackUrl,[source.filename,source.name,source.description].filter(Boolean).join(' '))));
+  const useMpv=!!(safe&&playbackUrl&&!isHls&&hasBuiltInMpv()&&(mpvId===source.id||prefersMpv(playbackUrl,[source.filename,source.name,source.description].filter(Boolean).join(' '))));
   const resumePosition=useCallback(()=>{if(!resume)return 0;if(initialPosition!=null)return initialPosition;try{return Number(localStorage.getItem('admax-resume-'+storageKey))||0;}catch{return 0;}},[storageKey,resume,initialPosition]);
   const report=useCallback((seconds:number,duration:number,force=false)=>{
     if(!Number.isFinite(duration)||duration<=0||(!force&&Date.now()-lastSaved.current<15000))return;
@@ -54,7 +54,7 @@ export default function StreamingPlayer({originalAudioLanguage,source,title,stor
   const playbackError=useCallback(()=>{
     const key=source?.id+'-'+retry+'-'+transcoding+'-'+fullRelay;if(handledError.current===key)return;handledError.current=key;
     if(relayed&&!fullRelay){setRelayId(source.id);setLoading(true);setFailed(false);return;}
-    if(isDesktopApp()&&!useMpv&&!isHls&&!everPlayed.current&&source){setMpvId(source.id);setLoading(true);setFailed(false);return;}
+    if(hasBuiltInMpv()&&!useMpv&&!isHls&&!everPlayed.current&&source){setMpvId(source.id);setLoading(true);setFailed(false);return;}
     // The desktop app has no conversion yet (mpv is next): fail fast so the next source is tried.
     if(source?.service&&!transcoding&&!everPlayed.current&&!isDesktopApp()){setTranscodeId(source.id);setLoading(true);setFailed(false);return;}
     if(source?.service&&transcoding&&!everPlayed.current){if(conversionRetries.current.id!==source.id)conversionRetries.current={id:source.id,count:0};if(conversionRetries.current.count++<1){setRetry(value=>value+1);setLoading(true);setFailed(false);return;}}

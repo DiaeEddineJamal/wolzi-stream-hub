@@ -1,6 +1,10 @@
 ﻿// No console window behind the app in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod mpv;
+#[cfg(not(windows))]
+#[path = "mpv_unsupported.rs"]
 mod mpv;
 mod server;
 mod sidecar;
@@ -63,7 +67,9 @@ fn main() {
 
             let url: tauri::Url = format!("http://127.0.0.1:{port}/").parse()?;
             let own_origin = url.origin();
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
+            // The page sends formats the webview cannot decode to mpv only where mpv is built in.
+            let init = if cfg!(windows) { "window.__ADMAX_DESKTOP__=true;window.__ADMAX_MPV__=true;" } else { "window.__ADMAX_DESKTOP__=true;" };
+            let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title("A&D MAX")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(900.0, 560.0)
@@ -71,11 +77,7 @@ fn main() {
                 // The page draws its own transparent title bar (src/components/desktop/DesktopTitleBar.tsx).
                 .decorations(false)
                 .shadow(true)
-                .initialization_script("window.__ADMAX_DESKTOP__=true;")
-                // Transparent webview (the window itself stays opaque black): mpv's video surface sits
-                // underneath and shows through wherever the page clears its background.
-                .background_color(tauri::window::Color(0, 0, 0, 0))
-                .transparent(true)
+                .initialization_script(init)
                 .on_navigation(move |target| {
                     // Keep the app window on the app; everything else opens in the user's browser.
                     if target.origin() == own_origin || target.scheme() == "about" || target.scheme() == "data" || target.scheme() == "blob" {
@@ -87,8 +89,12 @@ fn main() {
                 .on_new_window(|target, _| {
                     open_in_browser(&target);
                     tauri::webview::NewWindowResponse::Deny
-                })
-                .build()?;
+                });
+            // Transparent webview (the window itself stays opaque black): mpv's video surface sits
+            // underneath and shows through wherever the page clears its background.
+            #[cfg(windows)]
+            let builder = builder.background_color(tauri::window::Color(0, 0, 0, 0)).transparent(true);
+            builder.build()?;
             Ok(())
         })
         .build(tauri::generate_context!())
