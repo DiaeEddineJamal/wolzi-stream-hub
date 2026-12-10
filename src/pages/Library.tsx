@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { GridPageSkeleton } from '@/components/primitives/Skeletons';
-import { Bookmark, History } from 'lucide-react';
+import { Bookmark, History } from '@/components/icons';
 import MainLayout from '@/layouts/MainLayout';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { Button } from '@/components/ui/button';

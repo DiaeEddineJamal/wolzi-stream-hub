@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Play, Plus } from 'lucide-react';
+import { Check, Play, Plus } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { watchPath, type MediaItem } from '@/lib/media';

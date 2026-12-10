@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Download } from 'lucide-react';
+import { ArrowUpRight, Download } from '@/components/icons';
 import { openInstall } from '@/lib/install';
 import Brand from './Brand';
 export default function Footer() {

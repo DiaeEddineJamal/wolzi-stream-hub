@@ -2,7 +2,7 @@
 // controls on the right, and the rest drags the window. Window actions go to the app's local server
 // (src-tauri/src/window.rs) because the page has no Tauri IPC.
 import { useEffect, useState } from 'react';
-import { Copy, Menu, Minus, Square, X } from 'lucide-react';
+import { Copy, Menu, Minus, Square, X } from '@/components/icons';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface WindowState { maximized:boolean; fullscreen:boolean; alwaysOnTop:boolean }
@@ -19,19 +19,22 @@ const applyZoom=(value:string)=>{document.documentElement.style.setProperty('zoo
 export default function DesktopTitleBar(){
   const [state,setState]=useState<WindowState>({maximized:false,fullscreen:false,alwaysOnTop:false});
   const [zoom,setZoom]=useState(storedZoom);
-  const refresh=()=>{void readState().then(next=>{if(next)setState(next);});};
+  const refresh=()=>{void readState().then(next=>{if(next)setState(prev=>prev.maximized===next.maximized&&prev.fullscreen===next.fullscreen&&prev.alwaysOnTop===next.alwaysOnTop?prev:next);});};
 
   useEffect(()=>{
     document.documentElement.classList.add('desktop-app');
     applyZoom(storedZoom());refresh();
-    window.addEventListener('resize',refresh);
+    // One state read after a resize settles, not one HTTP request per resize event.
+    let resizeTimer:number|undefined;
+    const onResize=()=>{window.clearTimeout(resizeTimer);resizeTimer=window.setTimeout(refresh,150);};
+    window.addEventListener('resize',onResize);
     // Player fullscreen fills the webview only; take the whole window (and screen) with it.
     const onFullscreen=()=>{void windowOp('fullscreen',{value:!!document.fullscreenElement}).then(refresh);};
     const onKey=(event:KeyboardEvent)=>{
       if(event.key==='F11'){event.preventDefault();void readState().then(next=>windowOp('fullscreen',{value:!next?.fullscreen})).then(refresh);}
     };
     document.addEventListener('fullscreenchange',onFullscreen);window.addEventListener('keydown',onKey);
-    return()=>{document.documentElement.classList.remove('desktop-app');window.removeEventListener('resize',refresh);document.removeEventListener('fullscreenchange',onFullscreen);window.removeEventListener('keydown',onKey);};
+    return()=>{document.documentElement.classList.remove('desktop-app');window.removeEventListener('resize',onResize);window.clearTimeout(resizeTimer);document.removeEventListener('fullscreenchange',onFullscreen);window.removeEventListener('keydown',onKey);};
   },[]);
 
   const changeZoom=(value:string)=>{setZoom(value);applyZoom(value);try{localStorage.setItem(ZOOM_KEY,value);}catch{/* Storage is optional. */}};

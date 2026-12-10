@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Compass, Globe, Plus, Puzzle } from 'lucide-react';
+import { ArrowUpRight, Compass, Globe, Plus, Puzzle } from '@/components/icons';
 import MainLayout from '@/layouts/MainLayout';
 import { useAddons } from '@/hooks/useAddons';
 import { openServiceSetup, useStreamingService } from '@/hooks/useStreamingService';

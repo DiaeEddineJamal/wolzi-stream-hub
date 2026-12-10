@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, MailCheck } from 'lucide-react';
+import { ArrowUpRight, MailCheck } from '@/components/icons';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import MainLayout from '@/layouts/MainLayout';
 import { Button } from '@/components/ui/button';

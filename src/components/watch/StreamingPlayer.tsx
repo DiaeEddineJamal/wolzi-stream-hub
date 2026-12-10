@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type Hls from 'hls.js';
-import { Download, ExternalLink, RotateCcw, SkipForward } from 'lucide-react';
+import { Download, ExternalLink, RotateCcw, SkipForward } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import LoadingState from '@/components/primitives/LoadingState';
 import { hlsPlaybackUrl, hasBuiltInMpv, isDesktopApp, isNativeVideoUrl, type StreamChoice } from '@/integrations/api/stremio';

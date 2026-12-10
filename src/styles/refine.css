@@ -67,27 +67,25 @@ h1,h2,h3 { letter-spacing:-.01em; }
 .empty-state p { color:var(--text-2); }
 
 /* Materials, after Windows 11. The poster blur behind the page is the wallpaper they sample.
-   Mica: panels that sit in the page (source list, settings, add-ons, sign in). Dark, mostly opaque,
-   lightly tinted by what is behind. Acrylic: things that float over the page or the video (menus,
-   dialogs, sheets, toasts). Thinner and more see-through, with grain. The liquid-glass nav and
-   dock keep their own lens effect; poster cards stay solid so the artwork is never frosted. */
+   One material everywhere, the Sources panel's Mica: a dark, mostly opaque tint. Panels that sit in
+   the page are tint only, because what is behind them is the already-blurred artwork (a live blur
+   there costs GPU time on every scroll frame and looks the same). Things that float over posters
+   or video (nav, dock, menus, dialogs, sheets, toasts) add a live blur so text stays readable.
+   No grain, no sheen, no lens distortion. Poster cards stay solid so artwork is never frosted. */
 :root {
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
   --mica-bg:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),rgba(22,22,24,.72);
-  --mica-filter:blur(60px) saturate(1.5);
-  --acrylic-bg:var(--grain),linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 45%),rgba(26,26,29,.6);
-  --acrylic-filter:blur(36px) saturate(1.8);
+  --mica-filter:blur(40px) saturate(1.5);
   --glass-edge:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.06);
 }
 .auth-universe { background:none; }
-.source-picker,.settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents,.cinema-menu.glass-popup {
-  background:var(--mica-bg)!important;-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);
+.source-picker,.settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents {
+  background:var(--mica-bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none;
   border:1px solid rgba(255,255,255,.07)!important;box-shadow:var(--glass-edge),0 12px 32px rgba(0,0,0,.22);
 }
 .settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.source-picker { border-radius:16px; }
-.glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-next-up,.source-sheet {
-  background:var(--acrylic-bg)!important;-webkit-backdrop-filter:var(--acrylic-filter);backdrop-filter:var(--acrylic-filter);
-  border:1px solid rgba(255,255,255,.1)!important;box-shadow:var(--glass-edge),0 24px 60px rgba(0,0,0,.45)!important;
+.glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-next-up,.source-sheet,.unified-nav .nav-glass,.dock-glass {
+  background:var(--mica-bg)!important;-webkit-backdrop-filter:var(--mica-filter)!important;backdrop-filter:var(--mica-filter)!important;
+  border:1px solid rgba(255,255,255,.07)!important;box-shadow:var(--glass-edge),0 24px 60px rgba(0,0,0,.45)!important;
 }
 /* Inside glass, controls are a tone step of the same material, not solid blocks. */
 .source-search,.source-picker .source-filters button[aria-pressed=true] { background:rgba(0,0,0,.26); }
@@ -98,13 +96,15 @@ h1,h2,h3 { letter-spacing:-.01em; }
 .source-result:hover { background:rgba(255,255,255,.055); }
 .source-result.active { background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
 .auth-form-panel input:not([type=checkbox]),.settings-panel input:not([type=checkbox]):not([type=range]) { background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.08); }
-.search-field { background:var(--mica-bg);-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);border-color:rgba(255,255,255,.09);border-radius:12px;padding:8px 8px 8px 16px; }
+.search-field { background:rgba(0,0,0,.26);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:rgba(255,255,255,.09);border-radius:12px;padding:8px 8px 8px 16px; }
 .search-field [data-slot=button] { border-radius:8px; }
-.editorial-band { background:var(--mica-bg);-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);border-block:1px solid var(--ink-line); }
+/* Home: the series band is its own card, a solid surface like a panel of a poster. */
+.home-world .editorial-band,.editorial-band { background:linear-gradient(135deg,#202024,#141416 70%);border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:48px 56px;margin-block:64px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 50px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none; }
+@media(max-width:767px){ .home-world .editorial-band,.editorial-band { padding:28px 22px;margin-block:40px;border-radius:20px; } }
 .editorial-band p:not(.eyebrow) { font-size:15px;color:var(--text-2); }
 @media(prefers-reduced-transparency:reduce){
-  .source-picker,.settings-panel,.addon-card,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents,.search-field,.editorial-band,
-  .glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-menu,.cinema-next-up,.source-sheet { background:#1b1b1d!important;backdrop-filter:none;-webkit-backdrop-filter:none; }
+  .source-picker,.settings-panel,.addon-card,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents,.search-field,.apple-ep-card,
+  .glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-menu,.cinema-next-up,.source-sheet,.unified-nav .nav-glass,.dock-glass { background:#1b1b1d!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important; }
 }
 
 
@@ -118,8 +118,17 @@ h1,h2,h3 { letter-spacing:-.01em; }
 @media(hover:hover) and (pointer:fine) and (min-width:768px) { .poster-rail .max-card-art { border-radius:14px; } }
 .source-picker,[role=dialog].cinema-menu.glass-popup,.source-sheet.glass-popup { border-radius:16px; }
 
-/* Motion: colour and surface changes only; the poster expansion stays, the image zoom goes. */
-.max-card:hover .max-card-art img { transform:none; }
+/* Hover on artwork: the picture never moves or zooms and the card never lifts. It answers with
+   light instead: the image brightens a touch, a hairline ring sharpens around it and a soft shadow
+   settles under it. Colour, filter and shadow only, so nothing shifts or reflows. */
+.max-card-art,.episode-story-card,.trailer-story-card,.apple-ep-card .apple-ep-art,.editorial-posters a { transition:box-shadow .45s var(--ease),filter .45s var(--ease); }
+.max-card-art img,.episode-story-card img,.trailer-story-card img,.apple-ep-art img,.editorial-posters img { transition:filter .45s var(--ease)!important; }
+:is(.max-card,.episode-story-card,.trailer-story-card,.apple-ep-card,.editorial-posters a):is(:hover,:focus-visible,:focus-within) :is(img) { transform:none!important; }
+.max-card:is(:hover,:focus-within) .max-card-art,.episode-story-card:is(:hover,:focus-visible),.trailer-story-card:is(:hover,:focus-visible),.editorial-posters a:is(:hover,:focus-visible) { box-shadow:0 0 0 1px rgba(255,255,255,.26),0 18px 40px rgba(0,0,0,.45); }
+:is(.max-card:is(:hover,:focus-within) .max-card-art,.episode-story-card:hover,.trailer-story-card:hover,.apple-ep-card:hover .apple-ep-art,.editorial-posters a:hover) img { filter:brightness(1.08) saturate(1.05); }
+.apple-ep-card,.apple-ep-card:is(:hover,:focus-visible) { transform:none!important; }
+.apple-ep-card:is(:hover,:focus-visible) { border-color:rgba(255,255,255,.22)!important; }
+.apple-ep-card:hover .apple-ep-play { transform:none!important; }
 a,button { transition-timing-function:var(--ease); }
 
 @media(max-width:767px) {
@@ -147,43 +156,40 @@ a,button { transition-timing-function:var(--ease); }
 }
 @media(prefers-reduced-motion:reduce){ .scene-ambience { transition:none; } .ambience-in { animation-duration:1ms; } }
 /* Episode cards: the still stays solid, the text block below it is Mica. */
-.apple-ep-card { background:var(--mica-bg);-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);border:1px solid rgba(255,255,255,.07);box-shadow:var(--glass-edge);border-radius:14px;overflow:hidden; }
+.apple-ep-card { background:var(--mica-bg);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(255,255,255,.07);box-shadow:var(--glass-edge);border-radius:14px;overflow:hidden; }
 .apple-episodes-header h2 { white-space:nowrap; }
 .apple-episodes-header [data-slot=select-trigger],.apple-episodes-header button[role=combobox] { max-width:220px; }
 /* Secondary actions over the page: Acrylic pills. The primary action stays solid white. */
 .glass-button[data-slot=button] {
-  background:var(--grain),linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 55%),rgba(30,30,34,.45);
-  -webkit-backdrop-filter:var(--acrylic-filter);backdrop-filter:var(--acrylic-filter);
-  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.25);color:var(--text-1);
-  transition:background-color .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease);
+  background:var(--mica-bg);-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);
+  border:1px solid rgba(255,255,255,.1);box-shadow:var(--glass-edge);color:var(--text-1);
+  transition:background-color .2s var(--ease),border-color .2s var(--ease);
 }
-.glass-button[data-slot=button]:hover { background:var(--grain),linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 55%),rgba(40,40,44,.5);border-color:rgba(255,255,255,.2); }
+.glass-button[data-slot=button]:hover { background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(30,30,33,.78);border-color:rgba(255,255,255,.16); }
 .glass-button[data-slot=button][aria-pressed=true] { border-color:rgba(255,255,255,.26); }
 @media(prefers-reduced-transparency:reduce){ .glass-button[data-slot=button] { background:#2a2a2d;backdrop-filter:none;-webkit-backdrop-filter:none; } }
 
-/* Player settings: the Sources panel's dark Mica and hairline, no light sheen or grain. */
+/* Player settings: the Sources panel's hairline and shadow over the video. */
 .cinema-menu.glass-popup { border:1px solid rgba(255,255,255,.08);box-shadow:var(--glass-edge),0 24px 60px rgba(0,0,0,.45); }
 .cinema-menu>header { border-bottom-color:rgba(255,255,255,.06); }
 .cinema-menu>header button { background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1); }
 .cinema-menu>header button:hover { background:rgba(255,255,255,.12); }
 .cinema-menu-label { color:var(--text-3,rgba(255,255,255,.5)); }
 
-/* Navbar: no pill behind items. Text brightens and a thin line draws out from the centre under
-   the hovered item; the current page keeps the line at full strength. */
-.unified-nav .desktop-links a,.unified-nav .desktop-links a:hover,.unified-nav .desktop-links a.active,.unified-nav .desktop-links a.active:hover { background:transparent;box-shadow:none;text-shadow:none; }
-.unified-nav .desktop-links a { color:rgba(255,255,255,.66);transition:color .2s var(--ease); }
-.unified-nav .desktop-links a::before { display:none; }
-.unified-nav .desktop-links a:hover svg,.unified-nav .desktop-links a:active { transform:none; }
-.unified-nav .desktop-links a::after,.unified-nav .desktop-links a.active::after { content:'';display:block;position:absolute;left:12px;right:12px;bottom:5px;height:1.5px;border-radius:2px;background:currentColor;transform:scaleX(0);opacity:0;transition:transform .28s var(--ease),opacity .2s var(--ease); }
-.unified-nav .desktop-links a:is(:hover,:focus-visible) { color:#fff; }
-.unified-nav .desktop-links a:is(:hover,:focus-visible)::after { transform:scaleX(1);opacity:.45; }
+/* Navbar: no pill, no underline, no glow, and nothing moves. The current page is white, the rest
+   are soft grey. Pointing into the bar quiets every item a little further, and the one under the
+   pointer comes up to full white, so attention follows the pointer through brightness alone. */
+.unified-nav .desktop-links a,.unified-nav .desktop-links a:hover,.unified-nav .desktop-links a.active,.unified-nav .desktop-links a.active:hover { background:transparent;box-shadow:none;text-shadow:none;transform:none; }
+.unified-nav .desktop-links a::before,.unified-nav .desktop-links a::after,.unified-nav .desktop-links a.active::after { display:none; }
+.unified-nav .desktop-links a svg,.unified-nav .desktop-links a:hover svg,.unified-nav .desktop-links a:active { transform:none; }
+.unified-nav .desktop-links a { color:rgba(255,255,255,.6);transition:color .35s var(--ease); }
 .unified-nav .desktop-links a.active { color:#fff; }
-.unified-nav .desktop-links a.active::after { transform:scaleX(1);opacity:1; }
-.unified-nav .desktop-links a:focus-visible { outline:2px solid rgba(255,255,255,.6);outline-offset:2px;border-radius:6px; }
+.unified-nav .desktop-links:hover a { color:rgba(255,255,255,.42); }
+.unified-nav .desktop-links:hover a:hover,.unified-nav .desktop-links a:focus-visible { color:#fff; }
+.unified-nav .desktop-links a:focus-visible { outline:2px solid rgba(255,255,255,.6);outline-offset:2px;border-radius:8px; }
 .unified-nav .nav-actions .icon-button,.unified-nav .nav-signin { background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:rgba(255,255,255,.75);transition:color .2s var(--ease); }
 .unified-nav .nav-actions .icon-button:hover,.unified-nav .nav-signin:hover { background:transparent;color:#fff; }
 .unified-nav .nav-actions .icon-button:focus-visible,.unified-nav .nav-signin:focus-visible { outline:2px solid rgba(255,255,255,.6);outline-offset:2px; }
-@media(prefers-reduced-motion:reduce){ .unified-nav .desktop-links a::after { transition:none; } }
 /* The logo stays put on hover; it only brightens a touch. */
 .brand,.brand img { transition:opacity .18s var(--ease);transform:none!important; }
 .brand:is(:hover,:focus-visible) img { transform:none;filter:none;opacity:.85; }
@@ -197,3 +203,18 @@ a,button { transition-timing-function:var(--ease); }
 .update-notes p { margin:8px 0; }
 .update-notes strong { color:var(--text-1);font-weight:600; }
 .update-notes code { font-family:var(--font-mono,ui-monospace,monospace);font-size:12px; }
+
+/* Navbar and mobile dock: a plain Mica bar (the liquid-glass lens is gone; its distortion filter
+   redrew on every hover and made the bar shimmer). */
+.unified-nav .nav-glass,.dock-glass { position:relative;display:flex;align-items:center;width:100%;overflow:visible;box-shadow:var(--glass-edge),0 8px 28px rgba(0,0,0,.28)!important; }
+.unified-nav .nav-glass { height:64px;border-radius:34px; }
+.dock-glass { height:70px;border-radius:35px; }
+.glass-surface__content { width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:.5rem;border-radius:inherit;position:relative;z-index:1; }
+@media(max-width:767px){ .unified-nav .nav-glass { height:56px;border-radius:32px; } }
+
+/* Navbar labels keep one size in every state (hover used to drop them to 11px, which shrank the
+   word and re-centred the whole row). */
+.unified-nav .nav-item-label,.unified-nav .desktop-links a:is(:hover,:focus-visible,.active) .nav-item-label { font-size:12px!important;font-weight:500!important;letter-spacing:-.12px!important; }
+.apple-ep-play,.apple-ep-duration,.apple-ep-playing-badge { -webkit-backdrop-filter:none!important;backdrop-filter:none!important; }
+.apple-ep-play { background:#181e25c4; }
+.apple-ep-duration { background:rgba(0,0,0,.78); }

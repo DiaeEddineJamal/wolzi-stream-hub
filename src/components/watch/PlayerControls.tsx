@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type Hls from 'hls.js';
 import type { BufferAppendedData } from 'hls.js';
 import { createPortal } from 'react-dom';
-import { Check, ChevronRight, Maximize, Minimize, Pause, PictureInPicture2, Play, RotateCcw, RotateCw, Settings2, SkipForward, Star, Subtitles, Upload, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, ChevronRight, Maximize, Minimize, Pause, PictureInPicture2, Play, RotateCcw, RotateCw, Settings2, SkipForward, Star, Subtitles, Upload, Volume2, VolumeX, X } from '@/components/icons';
 import { normalizeLangCode, preferredSubtitleIndex, subtitleCodeBadge, subtitleFlagUrl, subtitleLanguage, subtitleNativeLanguage } from '@/lib/subtitles';
 import { activateCaptionTrack, applyCaptionTiming, captionPreferences, defaultCaptions, hlsSubtitleOffset, nextEpisodeDue, nextEpisodeProgress, type CaptionTiming } from '@/lib/captions';
 import { useLocalStorage } from '@/hooks/useLocalStorage';

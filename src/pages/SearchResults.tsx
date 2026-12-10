@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { GridPageSkeleton } from '@/components/primitives/Skeletons';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '@/components/icons';
 import MainLayout from '@/layouts/MainLayout';
 import CatalogCards from '@/components/home/CatalogCards';
 import { Button } from '@/components/ui/button';

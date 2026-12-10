@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownWideNarrow, Check, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownWideNarrow, Check, SlidersHorizontal, X } from '@/components/icons';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 

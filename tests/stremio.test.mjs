@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 const require=createRequire(import.meta.url);
+// Packages stay external, except Phosphor: its CommonJS entry is broken, so bundle its ES modules.
+const externalPackages={name:'external-packages',setup(b){b.onResolve({filter:/^[^./]/},args=>args.path.startsWith('@/')||args.path.startsWith('@phosphor-icons/')?undefined:{path:args.path,external:true});}};
 async function load(file){
-  const result=await build({entryPoints:[file],bundle:true,write:false,platform:'node',format:'cjs',packages:'external',loader:{'.css':'empty'},tsconfig:'tsconfig.app.json',define:{'import.meta.env':'{}'},logLevel:'silent'});
+  const result=await build({entryPoints:[file],bundle:true,write:false,platform:'node',format:'cjs',plugins:[externalPackages],loader:{'.css':'empty'},tsconfig:'tsconfig.app.json',define:{'import.meta.env':'{}'},logLevel:'silent'});
   const module={exports:{}};
   new Function('require','module','exports',result.outputFiles[0].text)(require,module,module.exports);
   return module.exports;

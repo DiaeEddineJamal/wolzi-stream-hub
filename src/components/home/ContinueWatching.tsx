@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/icons';
 import { usePlaybackHistory } from '@/hooks/usePlaybackHistory';
 import tmdbApi, { getPosterUrl } from '@/integrations/api/tmdb';
 import { watchPath } from '@/lib/media';

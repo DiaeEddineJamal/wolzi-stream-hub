@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GridPageSkeleton } from '@/components/primitives/Skeletons';
 import { Link } from 'react-router-dom';
-import { History } from 'lucide-react';
+import { History } from '@/components/icons';
 import MainLayout from '@/layouts/MainLayout';
 import CatalogCards from '@/components/home/CatalogCards';
 import { usePlaybackHistory } from '@/hooks/usePlaybackHistory';

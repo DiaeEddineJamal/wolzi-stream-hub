@@ -1,6 +1,6 @@
 [package]
 name = "admax-desktop"
-version = "0.2.0"
+version = "0.3.0"
 description = "A&D MAX desktop app"
 edition = "2021"
 rust-version = "1.85"

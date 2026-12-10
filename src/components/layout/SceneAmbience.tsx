@@ -6,7 +6,8 @@ export default function SceneAmbience({theme}:{theme?:CSSProperties}){
   const artwork=(theme as Record<string,string>)?.['--scene-artwork'];
   const [layers,setLayers]=useState<string[]>([]);
   useEffect(()=>{
-    if(!artwork||artwork==='none')return;
+    // The shell stays mounted across pages: a page without artwork clears it.
+    if(!artwork||artwork==='none'){setLayers(previous=>previous.length?[]:previous);return;}
     setLayers(previous=>previous[previous.length-1]===artwork?previous:[...previous.slice(-1),artwork]);
   },[artwork]);
   if(!layers.length)return null;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play } from '@/components/icons';
 import { artworkSet } from '@/lib/artwork';
 import type { MediaItem } from '@/lib/media';
 import { useCarouselDrag } from '@/hooks/useDragScroll';

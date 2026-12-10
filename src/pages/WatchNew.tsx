@@ -2,7 +2,7 @@ import { ChoiceSelect } from '@/components/ui/select';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Check, ChevronRight, Clock, Layers, Play, Plus, SkipForward, Star } from 'lucide-react';
+import { Check, ChevronRight, Clock, Layers, Play, Plus, SkipForward, Star } from '@/components/icons';
 import MainLayout from '@/layouts/MainLayout';
 import { useArtworkTheme } from '@/hooks/useArtworkTheme';
 import StreamingPlayer from '@/components/watch/StreamingPlayer';

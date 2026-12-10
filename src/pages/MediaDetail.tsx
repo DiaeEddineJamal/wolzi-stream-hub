@@ -2,7 +2,7 @@ import { lazy, Suspense, useState, type CSSProperties } from 'react';
 import { DetailSkeleton } from '@/components/primitives/Skeletons';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Check, Play, Plus, Film } from 'lucide-react';
+import { Check, Play, Plus, Film } from '@/components/icons';
 import MainLayout from '@/layouts/MainLayout';
 import ContentSection from '@/components/home/ContentSection';
 import DraggableRail from '@/components/home/DraggableRail';

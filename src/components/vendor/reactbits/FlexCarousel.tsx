@@ -806,9 +806,16 @@ const FlexCarousel = ({
       start();
     };
 
+    // Autoplay keeps the loop alive even when nothing moves (drift paused by hover, focus or a recent
+    // interaction). Those idle frames only poll for the drift to resume, so they run at ~5 fps.
+    let idleGap = 0;
     const frame = (now: number) => {
       raf = 0;
       if (!alive) return;
+      if (idleGap && now - last < idleGap) {
+        if (visible) raf = requestAnimationFrame(frame);
+        return;
+      }
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -912,6 +919,7 @@ const FlexCarousel = ({
         else focus.pending = -1;
       }
 
+      const settled = !animating;
       if (s.autoplay && !reducedMotion) animating = true;
 
       const travel = Math.abs(pos - lastPos) / dt;
@@ -1082,10 +1090,12 @@ const FlexCarousel = ({
         else container.removeAttribute('data-hover');
       }
 
+      idleGap = settled && energy <= 0.001 && !waiting && !dirty && !pointer.down ? 200 : 0;
       if (visible && (animating || waiting || dirty || pointer.down)) raf = requestAnimationFrame(frame);
     };
 
     const start = () => {
+      idleGap = 0;
       if (raf || !visible || !alive) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);

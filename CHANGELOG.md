@@ -3,6 +3,30 @@
 Desktop app releases. Each version's section becomes its GitHub release notes, so write it for
 the people installing the app.
 
+## [0.3.0] - 2026-12-10
+
+### Downloads
+
+- **Windows 10 and 11:** `A.D.MAX_0.3.0_x64-setup.exe`.
+- **macOS 12 or later, Apple Silicon:** `A.D.MAX_0.3.0_aarch64.dmg`. The app isn't signed yet: the first time, right-click the app and choose Open.
+- **Linux:** the `.AppImage` (make it executable and run it) or the `.deb` for Debian and Ubuntu.
+
+If you have 0.2.0, the app updates itself to this version.
+
+### What's new
+
+- **Smoother and lighter.** Moving between pages no longer rebuilds the navigation bar and
+  background, and the current page stays on screen until the next one is ready. The home page
+  does far less work while the featured title rotates, and the network carousel rests when idle.
+  Fewer live blur effects run while you scroll, so the app uses less GPU.
+- **One glass everywhere.** Menus, the quality picker, search, dialogs, notifications and the
+  navigation bar all use the same dark glass as the Sources panel. The grainy frosted look is gone.
+- **The navigation bar no longer shakes.** Nothing in it moves on hover now: the item under the
+  pointer comes up to full white while the others step back.
+- **New icons** throughout the app, drawn with a finer, more even line.
+- Artwork stays still on hover: no zoom or lift, just a brighter image with a fine outline.
+- On the home page, "One more episode. A whole new world." sits in its own card.
+
 ## [0.2.0] - 2026-12-10
 
 ### Downloads

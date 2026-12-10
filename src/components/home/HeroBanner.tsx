@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronLeft, ChevronRight, Info, Play, Plus, Pause } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Info, Play, Plus, Pause } from '@/components/icons';
 import { motion, useReducedMotion, useTransform } from 'framer-motion';
 import { useCarouselDrag } from '@/hooks/useDragScroll';
 import { Button } from '@/components/ui/button';

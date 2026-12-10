@@ -532,7 +532,7 @@ a.profile-item:hover,button.profile-item:hover,a.profile-item:focus-visible { ba
   .cinema-controls .cinema-toolbar button { color:#ffffffbf;transition:color .18s ease; }
   .cinema-controls .cinema-toolbar button:is([aria-expanded=true],[data-caption-active=true],:active),
   .cinema-controls .cinema-mobile-transport button:active { color:#e2efff; }
-  .cinema-controls .cinema-toolbar button:is([aria-expanded=true],[data-caption-active=true])>svg { stroke-width:2.4; }
+
   .cinema-controls button:focus:not(:focus-visible) { outline:none; }
   .cinema-controls .cinema-toolbar button:focus-visible,
   .cinema-controls .cinema-mobile-transport button:focus-visible { border-radius:8px; }
@@ -588,10 +588,4 @@ a.profile-item:hover,button.profile-item:hover,a.profile-item:focus-visible { ba
 }
 
 .provider-flex-stage::before { display:none; }
-.provider-flex-stage .flex-carousel::before {
-  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
-  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
-  mask-image:linear-gradient(180deg,#000,transparent 24%,transparent 78%,#000);
-  -webkit-mask-image:linear-gradient(180deg,#000,transparent 24%,transparent 78%,#000);
-}
 .provider-flex-stage .flex-carousel__caption { top:auto;bottom:8px;z-index:2; }

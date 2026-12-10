@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bookmark, Camera, Check, ChevronRight, Clock, Film, History, LogOut, Pencil, Play, Puzzle, Server, ShieldCheck, Trash2, ZoomIn } from 'lucide-react';
+import { Bookmark, Camera, Check, ChevronRight, Clock, Film, History, LogOut, Pencil, Play, Puzzle, Server, ShieldCheck, Trash2, ZoomIn } from '@/components/icons';
 import { toast } from 'sonner';
 import MainLayout from '@/layouts/MainLayout';
 import { Button } from '@/components/ui/button';

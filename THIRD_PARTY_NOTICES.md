@@ -508,7 +508,7 @@ public licenses.
 
 Creative Commons may be contacted at creativecommons.org.
 ## React Bits
-GlassSurface copied from https://github.com/DavidHDev/react-bits (TypeScript + CSS). License: MIT + Commons Clause. Full license follows.
+FlexCarousel (src/components/vendor/reactbits) copied from https://github.com/DavidHDev/react-bits (TypeScript + CSS). License: MIT + Commons Clause. Full license follows.
 
 MIT + Commons Clause License Condition v1.0
 
@@ -542,8 +542,6 @@ SOFTWARE.
 
 ## hls.js
 Lazy-loaded adaptive playback engine, version 1.7.3. Copyright (c) 2017 Dailymotion. Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0. The installed package retains its license and notices.
-
-React Bits adaptation: GlassSurface's artwork union is explicitly narrowed for TypeScript compatibility; layout and parameters are customized for A&D MAX.
 
 ## ReactDrops — Liquid Glass Logo
 
