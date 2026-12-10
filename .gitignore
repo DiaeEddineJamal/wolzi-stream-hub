@@ -51,3 +51,9 @@ dist-server
 # Local tool state and screenshots
 .playwright-mcp/
 .cursor/
+
+# Desktop app build output
+src-tauri/target/
+src-tauri/gen/
+src-tauri/resources/sidecar/
+src-tauri/resources/mpv/

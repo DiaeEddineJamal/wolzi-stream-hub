@@ -23,8 +23,8 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
     return (
       <main role="alert" className="grid min-h-screen place-items-center bg-background px-6 text-center text-foreground">
         <div>
-          <p className="eyebrow">SOMETHING WENT WRONG</p>
-          <h1 className="mt-3 text-3xl font-semibold">This page hit a problem.</h1>
+          
+          <h1 className="mt-3 text-3xl font-semibold">Something went wrong on this page</h1>
           <p className="mt-3 text-sm text-muted-foreground">Your list and watch history are safe. Reload, or head back to discover.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-black" onClick={() => window.location.reload()}>Reload</button>

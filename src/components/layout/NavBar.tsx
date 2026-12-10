@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Menu, User, House, Clapperboard, Tv, Sparkles, Bookmark, Puzzle, Download, Play, ArrowUpRight, X } from 'lucide-react';
+import { Search, Menu, User, House, Clapperboard, Tv, Drama, Bookmark, Puzzle, Download, Play, ArrowUpRight, X } from '@/components/icons';
 import { openInstall, useInstall } from '@/lib/install';
 import tmdbApi from '@/integrations/api/tmdb';
 import { toMediaItem, watchPath } from '@/lib/media';
@@ -10,8 +10,7 @@ import UserMenu from '@/components/auth/UserMenu';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import GlassSurface from '@/components/vendor/reactbits/GlassSurface';
-const links=[{to:'/',title:'Discover',Icon:House},{to:'/movies',title:'Movies',Icon:Clapperboard},{to:'/tv-series',title:'Series',Icon:Tv},{to:'/anime',title:'Anime',Icon:Sparkles},{to:'/library',title:'My List',Icon:Bookmark},{to:'/addons',title:'Add-ons',Icon:Puzzle}];
+const links=[{to:'/',title:'Discover',Icon:House},{to:'/movies',title:'Movies',Icon:Clapperboard},{to:'/tv-series',title:'Series',Icon:Tv},{to:'/anime',title:'Anime',Icon:Drama},{to:'/library',title:'My List',Icon:Bookmark},{to:'/addons',title:'Add-ons',Icon:Puzzle}];
 export default function NavBar(){
   const {isLoggedIn}=useAuth();
   const [search,setSearch]=useState(false),[menu,setMenu]=useState(false),[query,setQuery]=useState(''),[debounced,setDebounced]=useState('');
@@ -55,12 +54,12 @@ export default function NavBar(){
   const suggestions=debounced?liveSearch.data||[]:trendingSuggestions.data||[];
   return <>
     <header ref={header} className={'max-nav floating-nav unified-nav'+(collapsed?' is-collapsed':'')} data-collapsed={collapsed} onFocusCapture={()=>setCollapsed(false)}>
-      <GlassSurface preBlur={1.5} saturation={1.2} className="nav-glass" width="100%" height={64} borderRadius={34} borderWidth={.28} backgroundOpacity={.1} blur={8} distortionScale={-80} displace={.6} redOffset={0} greenOffset={5} blueOffset={10} renderer="svg">
+      <div className="nav-glass"><div className="glass-surface__content">
         <div className="nav-inner"><Brand/>
           <nav className="desktop-links" aria-label="Main navigation">{links.map(({to,title,Icon})=><NavLink key={to} to={to} end={to==='/'} aria-label={title}><Icon size={18}/><span className="nav-item-label">{title}</span></NavLink>)}</nav>
           <div className="nav-actions"><button className="icon-button nav-search" onClick={()=>setSearch(true)} aria-label="Search titles"><Search size={20}/></button>{isLoggedIn?<UserMenu/>:<Link to="/auth" className="nav-signin"><User size={17}/><span>Sign in</span></Link>}<button className="icon-button mobile-menu-trigger" aria-label="Browse categories" aria-expanded={menu} onClick={()=>setMenu(!menu)}><Menu size={20}/></button></div>
         </div>
-      </GlassSurface>
+      </div></div>
       {menu&&<nav className="mobile-category-menu" aria-label="Browse">{links.map(({to,title,Icon})=><Link key={to} to={to} onClick={()=>setMenu(false)}><Icon size={17}/>{title}</Link>)}{!installed&&<button type="button" onClick={()=>{setMenu(false);openInstall();}}><Download size={17}/>Get the app</button>}</nav>}
     </header>
     <Dialog open={search} onOpenChange={setSearch}><DialogContent className="max-w-2xl glass-dialog search-dialog"><DialogHeader><DialogTitle>Find your next story.</DialogTitle><DialogDescription>Instant suggestions as you type across movies, series, and anime.</DialogDescription></DialogHeader>

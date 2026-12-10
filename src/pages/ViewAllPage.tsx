@@ -83,7 +83,7 @@ function Results({title,fetchDataFunction}:Props){
   const hasFilters=mediaFilter!==defaultType||timeWindow!=='day'||genre!=='all'||year!=='all'||minRating!=='all'||sortBy!=='default';
   const theme=useArtworkTheme(filteredItems[0]?.backdropUrl||result.data?.items?.[0]?.backdropUrl);
 
-  return <MainLayout theme={theme}><div className="page-shell"><header className="catalog-header"><div><p className="eyebrow">KEEP EXPLORING</p><h1>{isTrending?(timeWindow==='week'?'Trending This Week':'Trending Today'):title}</h1><p>{isTrending&&hasFilters?`${filteredItems.length} matches on this trending page`:`${result.data?.totalResults?.toLocaleString() || 'A world of'} titles to discover.`}</p></div></header>
+  return <MainLayout theme={theme}><div className="page-shell"><header className="catalog-header"><div><h1>{isTrending?(timeWindow==='week'?'Trending this week':'Trending today'):title}</h1><p>{isTrending&&hasFilters?`${filteredItems.length} matches on this trending page`:`${result.data?.totalResults?.toLocaleString() || 'A world of'} titles to discover.`}</p></div></header>
     <BrowseFilters title={title} genre={genre} genres={genres} onGenreChange={value=>{setGenre(value);setPage(1);}}
       groups={[
         ...(isTrending?[{id:'period',label:'Trending period',value:timeWindow,onChange:(value:string)=>{setTimeWindow(value as 'day'|'week');setPage(1);},options:[{value:'day',label:'Today'},{value:'week',label:'This week'}]}]:[]),
@@ -95,8 +95,8 @@ function Results({title,fetchDataFunction}:Props){
       ]}
       sort={{id:'sort',label:'Sort by',value:sortBy,onChange:value=>{setSortBy(value);setPage(1);},options:[{value:'default',label:isTrending?'Trending order':'Featured'},{value:'rating',label:'Highest rated'},{value:'newest',label:'Newest first'},{value:'title',label:'Title A–Z'}]}}
       onReset={()=>{setMediaFilter(defaultType);setTimeWindow('day');setGenre('all');setYear('all');setMinRating('all');setSortBy('default');setPage(1);}}/>
-    {result.isPending?<GridPageSkeleton count={18}/>:result.isError?<div className="empty-state"><h2>The catalog couldn’t load.</h2><Button onClick={()=>result.refetch()}>Try again</Button></div>:<>
-      {filteredItems.length?<CatalogCards items={filteredItems}/>:<div className="empty-state"><h2>No titles match these filters.</h2><p>Try another genre, year, or rating.</p></div>}
+    {result.isPending?<GridPageSkeleton count={18}/>:result.isError?<div className="empty-state"><h2>The catalog didn’t load</h2><Button onClick={()=>result.refetch()}>Try again</Button></div>:<>
+      {filteredItems.length?<CatalogCards items={filteredItems}/>:<div className="empty-state"><h2>No titles match these filters</h2><p>Try another genre, year, or rating.</p></div>}
       <div className="flex justify-center items-center gap-5 py-6"><Button variant="secondary" disabled={page===1} onClick={()=>{setPage(p=>p-1);window.scrollTo(0,0);}}>Previous</Button><span className="text-xs text-muted-foreground">Page {page} of {Math.max(1,Math.min(500,result.data.totalPages))}</span><Button variant="secondary" disabled={page>=Math.min(500,result.data.totalPages)} onClick={()=>{setPage(p=>p+1);window.scrollTo(0,0);}}>Next</Button></div>
     </>}
   </div></MainLayout>;

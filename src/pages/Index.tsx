@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { HeroSkeleton } from '@/components/primitives/Skeletons';
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, X } from 'lucide-react';
-import MainLayout from '@/layouts/MainLayout';
+import { ArrowUpRight, X } from '@/components/icons';
+import MainLayout, { useSceneTheme } from '@/layouts/MainLayout';
 import HeroBanner from '@/components/home/HeroBanner';
 import ContinueWatching from '@/components/home/ContinueWatching';
 import SpotlightCarousel from '@/components/home/SpotlightCarousel';
@@ -64,11 +64,11 @@ function AddonCatalogSection({addon,catalog}:{addon:InstalledAddon;catalog:Insta
     const rating=item.imdbRating!=null?Number(item.imdbRating):undefined;
     return {id:item.id,title:item.name,posterUrl:poster,backdropUrl:backdrop||poster,mediaType:(item.type==='movie'?'movie':item.type==='anime'?'anime':'tv') as 'movie'|'tv'|'anime',year:item.releaseInfo,rating:Number.isFinite(rating)?rating:undefined,description:item.description,detailTo:route,playTo:route};
   });
-  return <ContentSection title={formatCatalogTitle(catalog)} eyebrow={`${addon.manifest.name.toUpperCase()} CATALOG`} items={items} loading={result.isPending} landscape={false} viewMoreLink="/addons"/>;
+  return <ContentSection title={formatCatalogTitle(catalog)} eyebrow={`From ${addon.manifest.name}`} items={items} loading={result.isPending} landscape={false} viewMoreLink="/addons"/>;
 }
 
 export default function Index() {
-  const [sceneStyle,setSceneStyle]=useState<CSSProperties>();
+  const setSceneStyle=useSceneTheme();
   const [selectedPlatform,setSelectedPlatform]=useState<StreamingPlatform|null>(null);
   const { items: saved } = useWatchlist();
   const { addons } = useAddons();
@@ -91,13 +91,12 @@ export default function Index() {
   });
 
   const featured = (trending.data || []).filter((i:any) => i.backdropUrl).slice(0,5).map((item:any) => ({...item,imageUrl:item.backdropUrl,description:item.description || '',ctaLink:`/${item.mediaType}/${item.id}`}));
-  return <MainLayout theme={sceneStyle}><div className="home-world">
-    {trending.isPending ? <HeroSkeleton /> : trending.isError ? <div className="page-shell empty-state"><h1>The stories will be right back.</h1><p>We couldn’t reach the catalog.</p><Button onClick={() => trending.refetch()}>Try again</Button></div> : <HeroBanner featuredItems={featured} onThemeChange={setSceneStyle} />}
+  return <MainLayout manualTheme><div className="home-world">
+    {trending.isPending ? <HeroSkeleton /> : trending.isError ? <div className="page-shell empty-state"><h1>The catalog didn’t load</h1><p>We couldn’t reach the catalog.</p><Button onClick={() => trending.refetch()}>Try again</Button></div> : <HeroBanner featuredItems={featured} onThemeChange={setSceneStyle} />}
 
     <section className="provider-hub-section" aria-label="Browse by streaming service">
       <header className="section-heading page-shell">
         <div>
-          <p className="eyebrow">CHANNELS & STREAMING HUBS</p>
           <h2>Explore by network</h2>
         </div>
         {selectedPlatform&&<button type="button" className="provider-clear-btn" onClick={()=>setSelectedPlatform(null)}>
@@ -142,19 +141,19 @@ export default function Index() {
     </section>
 
     {selectedPlatform&&<div className="provider-filtered-showcase">
-      <ContentSection title={`Popular Movies on ${selectedPlatform.name}`} eyebrow={`${selectedPlatform.name.toUpperCase()} MOVIES`} items={(providerMovies.data||[]).slice(0,16)} loading={providerMovies.isPending} landscape={false} showViewMore={false}/>
+      <ContentSection title={`Popular Movies on ${selectedPlatform.name}`}  items={(providerMovies.data||[]).slice(0,16)} loading={providerMovies.isPending} landscape={false} showViewMore={false}/>
       <ContentSection title={`Hit Series on ${selectedPlatform.name}`} eyebrow={`${selectedPlatform.name.toUpperCase()} SERIES`} items={(providerSeries.data||[]).slice(0,16)} loading={providerSeries.isPending} landscape={false} showViewMore={false}/>
     </div>}
 
     <SpotlightCarousel items={(trending.data || []).filter((item:any)=>item.backdropUrl).slice(0,8)}/>
     <ContinueWatching/>
-    <ContentSection title="Find your next favorite" eyebrow="THE BIG SCREEN, ANY SCREEN" items={(movies.data || []).slice(0,14)} loading={movies.isPending} landscape={false} viewMoreLink="/movies" />
+    <ContentSection title="Find your next favorite" items={(movies.data || []).slice(0,14)} loading={movies.isPending} landscape={false} viewMoreLink="/movies" />
     {movies.isError && <div className="page-shell"><Button variant="secondary" onClick={() => movies.refetch()}>Reload movies</Button></div>}
-    <section className="editorial-band page-shell"><div><p className="eyebrow">ENDLESS POSSIBILITIES</p><h2>One more episode.<br />A whole new world.</h2><p>Get lost in the stories worth staying in for.</p><Button variant="secondary" asChild><Link to="/tv-series">Explore series <ArrowUpRight size={17} /></Link></Button></div><div className="editorial-posters">{(series.data || []).slice(0,3).map((item:any) => <Link key={item.id} to={`/tv/${item.id}`}><img src={item.posterUrl} alt={item.title} loading="lazy" /></Link>)}</div></section>
-    <ContentSection title="Series to settle into" eyebrow="WORTH EVERY EPISODE" items={(series.data || []).slice(0,12)} loading={series.isPending} landscape={false} viewMoreLink="/tv-series" />
+    <div className="page-shell"><section className="editorial-band"><div><h2>One more episode.<br />A whole new world.</h2><p>Get lost in the stories worth staying in for.</p><Button variant="secondary" asChild><Link to="/tv-series">Explore series <ArrowUpRight size={17} /></Link></Button></div><div className="editorial-posters">{(series.data || []).slice(0,3).map((item:any) => <Link key={item.id} to={`/tv/${item.id}`}><img src={item.posterUrl} alt={item.title} loading="lazy" /></Link>)}</div></section></div>
+    <ContentSection title="Series to settle into" items={(series.data || []).slice(0,12)} loading={series.isPending} landscape={false} viewMoreLink="/tv-series" />
     {series.isError && <div className="page-shell"><Button variant="secondary" onClick={() => series.refetch()}>Reload series</Button></div>}
-    <ContentSection title="The ones that stay with you" eyebrow="HIGHLY RATED" items={(rated.data || []).slice(0,12)} loading={rated.isPending} viewMoreLink="/movies/top-rated" landscape={false} />
+    <ContentSection title="The ones that stay with you" items={(rated.data || []).slice(0,12)} loading={rated.isPending} viewMoreLink="/movies/top-rated" landscape={false} />
     {addonCatalogs.map(({addon,catalog})=><AddonCatalogSection key={`${addon.manifest.id}-${catalog.type}-${catalog.id}`} addon={addon} catalog={catalog}/>)}
-    {saved.length > 0 && <ContentSection title="Your own little universe" eyebrow="MY LIST" items={saved} landscape={false} viewMoreLink="/library" />}
+    {saved.length > 0 && <ContentSection title="Your own little universe" items={saved} landscape={false} viewMoreLink="/library" />}
   </div></MainLayout>;
 }

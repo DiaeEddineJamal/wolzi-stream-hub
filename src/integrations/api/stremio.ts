@@ -19,6 +19,11 @@ export const streamSchema = z.object({
 }).passthrough();
 export type AddonStream = z.infer<typeof streamSchema>;
 export interface StreamChoice extends SubtitleVideo { id: string; name: string; description?: string; url?: string; externalUrl?: string; kind: 'video' | 'embed' | 'external' | 'unsupported'; reason?: string; service?: string; needsConversion?: boolean; availability?: 'checking'|'reachable'|'ready'|'failed'|'timeout'; provider?: string; subtitles?: SubtitleTrack[] }
+// Set by the desktop app (src-tauri) before the page loads. Its built-in service streams torrents,
+// and WebView2 decodes most MKV/H.264/HEVC files itself, so direct play is tried before conversion.
+export const isDesktopApp=()=>(globalThis as {__ADMAX_DESKTOP__?:boolean}).__ADMAX_DESKTOP__===true;
+/** The desktop build ships mpv (Windows only, for now); elsewhere the webview plays everything. */
+export const hasBuiltInMpv=()=>(globalThis as {__ADMAX_MPV__?:boolean}).__ADMAX_MPV__===true;
 export function httpsUrl(value: string): string {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Use an HTTPS URL without embedded credentials.');
@@ -118,16 +123,16 @@ export function classifyStream(stream: AddonStream, id: string, addonName: strin
   }
   if ((stream.infoHash&&!stream.url) || stream.behaviorHints?.proxyHeaders || stream.behaviorHints?.isHls) {
     if(stream.url&&!stream.behaviorHints?.notWebReady){try{return {...base,kind:'video',url:mediaProxyUrl(httpsUrl(stream.url),stream.behaviorHints?.proxyHeaders?.request,stream.behaviorHints?.isHls)};}catch{ /* Explain below. */ }}
-    if(service){try{return {...base,kind:'video',url:serviceStreamUrl(stream,service),service:normalizeServiceUrl(service),needsConversion:!!stream.infoHash&&!stream.url};}catch(e){return {...base,kind:'unsupported',reason:e instanceof Error?e.message:'This source could not be converted.'};}}
+    if(service){try{return {...base,kind:'video',url:serviceStreamUrl(stream,service),service:normalizeServiceUrl(service),needsConversion:!!stream.infoHash&&!stream.url&&!isDesktopApp()};}catch(e){return {...base,kind:'unsupported',reason:e instanceof Error?e.message:'This source could not be converted.'};}}
     return { ...base, kind:'unsupported',reason:'Install and start Stremio Service on this computer, then retry. A&D MAX connects to it automatically.' };
   }
   if (stream.behaviorHints?.notWebReady) {
-    if(service){try{return {...base,kind:'video',url:serviceStreamUrl(stream,service),service:normalizeServiceUrl(service),needsConversion:true};}catch{ /* Explain unsupported transports below. */ }}
+    if(service){try{return {...base,kind:'video',url:serviceStreamUrl(stream,service),service:normalizeServiceUrl(service),needsConversion:!isDesktopApp()};}catch{ /* Explain unsupported transports below. */ }}
     return { ...base, kind:'unsupported',reason:'Install and start Stremio Service on this computer, then retry. A&D MAX connects to it automatically.' };
   }
   if (stream.ytId && /^[a-zA-Z0-9_-]{11}$/.test(stream.ytId)) return {...base,kind:'external',externalUrl:`https://www.youtube.com/watch?v=${stream.ytId}`};
   if (stream.url) {
-    try { return { ...base, kind: 'video', url: httpsUrl(stream.url), ...(service ? {service:normalizeServiceUrl(service),needsConversion:/\.(mkv|avi|wmv|flv|ts|m2ts)(?:[?#]|$)/i.test(stream.url)} : {}) }; } catch { return { ...base, kind:'unsupported', reason:'This source is not available over HTTPS.' }; }
+    try { return { ...base, kind: 'video', url: httpsUrl(stream.url), ...(service ? {service:normalizeServiceUrl(service),needsConversion:!isDesktopApp()&&/\.(mkv|avi|wmv|flv|ts|m2ts)(?:[?#]|$)/i.test(stream.url)} : {}) }; } catch { return { ...base, kind:'unsupported', reason:'This source is not available over HTTPS.' }; }
   }
   return { ...base, kind:'unsupported',reason:'The add-on did not return a browser-playable video.' };
 }

@@ -1,0 +1,220 @@
+/* Direction: a dark screening room. The chrome is neutral graphite and stays quiet; posters,
+   backdrops and stills carry the colour. Signature: the film-slate meta line (year, runtime,
+   rating) set in small mono with tabular figures wherever a title shows its details.
+   Loaded last, so these values win over the older layers. */
+:root {
+  --ink-bg:#141415;--ink-deep:#0f0f10;--ink-card:#19191b;--ink-raised:#232325;
+  --ink-line:rgba(237,237,237,.08);--ink-line-strong:rgba(237,237,237,.14);
+  --text-1:#ededed;--text-2:#a1a1a6;--text-3:#85858b;
+  --font-mono:'Cascadia Mono','SF Mono',ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+  /* One radius scale: controls 10, cards 14, panels 16, chips stay pills. */
+  --radius-link:10px;--radius-card:16px;--radius-image:14px;--radius-input:10px;
+  --section-gap:64px;--card-padding:24px;
+}
+body { background:var(--ink-bg);color:var(--text-1);letter-spacing:0; }
+
+/* Type: hierarchy from size and colour, weights 400 to 600, tight tracking only on display sizes. */
+h1,h2,h3 { letter-spacing:-.01em; }
+.standard-page h1,.catalog-header h1,.apple-watch-hero h1 { font-weight:600;letter-spacing:-.02em;line-height:1.08; }
+.hero-display,.hero-editorial h1,.detail-content h1,.auth-story h1,.about-intro h1 { font-weight:600;letter-spacing:-.025em; }
+.section-heading h2,.feature-heading,.apple-episodes-header h2 { font-weight:600;letter-spacing:-.01em; }
+.empty-state h1,.empty-state h2 { font-size:24px;font-weight:600;letter-spacing:-.01em; }
+.card-image-title { font-weight:600;letter-spacing:-.02em; }
+.hero-description,.apple-watch-synopsis,.policy-section>p,.apple-ep-body p,.source-result strong,.settings-row p { letter-spacing:0; }
+
+/* Labels above headings: sentence case, quiet, readable. */
+.eyebrow,.hero-kicker,.episode-eyebrow,.cinema-menu-label,.cinema-next-eyebrow,.cinema-topbar span,
+.browse-sort-menu>p,.policy-number,.apple-ep-num,.apple-episode-pill,.apple-account-pill,
+.detail-about-grid dt,.policy-contents [data-slot=hook-sidebar-label] {
+  text-transform:none;letter-spacing:0;font-weight:500;
+}
+.eyebrow { font-size:13px;color:var(--text-2);margin-bottom:8px; }
+.detail-world .detail-content .eyebrow,.section-heading .eyebrow,.discovery-bar .eyebrow,.hero-editorial .eyebrow { font-size:13px;margin-bottom:8px;color:var(--text-2); }
+.episode-eyebrow,.apple-ep-num { font-size:12px;color:rgba(255,255,255,.72); }
+.detail-about-grid dt { font-size:12px;color:var(--text-3); }
+.cinema-menu-label { font-size:12px;color:var(--text-3); }
+.cinema-next-eyebrow,.cinema-topbar span { font-size:12px;color:rgba(255,255,255,.72); }
+.browse-sort-menu>p,.policy-number,.policy-contents [data-slot=hook-sidebar-label] { font-size:12px;color:var(--text-3); }
+.apple-episode-pill,.apple-account-pill { font-size:12px; }
+
+/* Signature: the slate line. */
+.hero-meta,.card-meta,.cinema-pause-meta,.apple-watch-badges,.apple-ep-duration,.episode-story-card small,.source-result-meta {
+  font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.hero-meta { font-size:13px;color:#d6d6da;gap:12px; }
+.hero-meta>span+span:before { margin-right:12px;color:var(--text-3); }
+.card-meta { font-size:12px;color:var(--text-2);gap:6px; }
+.card-meta>span { color:var(--text-3); }
+.card-rating { color:var(--text-2); }
+.cinema-pause-meta { font-size:12px; }
+.apple-watch-badges { font-size:13px; }
+
+/* Small text floors: nothing a viewer needs to read sits under 12px. */
+.card-caption h3 { font-size:14px;font-weight:500;letter-spacing:0; }
+.view-all { font-size:13px;color:var(--text-2); }
+.footer-links h3 { font-size:13px;font-weight:500; }
+.footer-links a { font-size:13px;color:var(--text-2); }
+.footer-links a:hover { color:var(--text-1); }
+.footer-top>div>p { font-size:13px;color:var(--text-3); }
+.footer-bottom { font-size:12px;color:var(--text-3); }
+.source-summary,.source-result p { font-size:12px; }
+.source-result>span,.source-picker>footer { font-size:12px; }
+.source-filters button { font-size:12px; }
+.addon-resource { font-size:11px; }
+.player-compatibility,.player-message p { font-size:13px; }
+.catalog-header p:not(.eyebrow) { font-size:15px;color:var(--text-2); }
+.empty-state p { color:var(--text-2); }
+
+/* Materials, after Windows 11. The poster blur behind the page is the wallpaper they sample.
+   One material everywhere, the Sources panel's Mica: a dark, mostly opaque tint. Panels that sit in
+   the page are tint only, because what is behind them is the already-blurred artwork (a live blur
+   there costs GPU time on every scroll frame and looks the same). Things that float over posters
+   or video (nav, dock, menus, dialogs, sheets, toasts) add a live blur so text stays readable.
+   No grain, no sheen, no lens distortion. Poster cards stay solid so artwork is never frosted. */
+:root {
+  --mica-bg:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),rgba(22,22,24,.72);
+  --mica-filter:blur(40px) saturate(1.5);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.auth-universe { background:none; }
+.source-picker,.settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents {
+  background:var(--mica-bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none;
+  border:1px solid rgba(255,255,255,.07)!important;box-shadow:var(--glass-edge),0 12px 32px rgba(0,0,0,.22);
+}
+.settings-panel,.addon-card,.auth-universe .auth-form-panel,.auth-form-panel,.source-picker { border-radius:16px; }
+.glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-next-up,.source-sheet,.unified-nav .nav-glass,.dock-glass {
+  background:var(--mica-bg)!important;-webkit-backdrop-filter:var(--mica-filter)!important;backdrop-filter:var(--mica-filter)!important;
+  border:1px solid rgba(255,255,255,.07)!important;box-shadow:var(--glass-edge),0 24px 60px rgba(0,0,0,.45)!important;
+}
+/* Inside glass, controls are a tone step of the same material, not solid blocks. */
+.source-search,.source-picker .source-filters button[aria-pressed=true] { background:rgba(0,0,0,.26); }
+.source-search { border:1px solid rgba(255,255,255,.06); }
+.source-picker>header { border-bottom:1px solid rgba(255,255,255,.05); }
+.source-picker>footer { border-top-color:rgba(255,255,255,.05); }
+.source-result { background:rgba(255,255,255,.025);border-color:rgba(255,255,255,.05);border-radius:10px;transition:background-color .2s var(--ease),border-color .2s var(--ease); }
+.source-result:hover { background:rgba(255,255,255,.055); }
+.source-result.active { background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+.auth-form-panel input:not([type=checkbox]),.settings-panel input:not([type=checkbox]):not([type=range]) { background:rgba(0,0,0,.28)!important;border-color:rgba(255,255,255,.08); }
+.search-field { background:rgba(0,0,0,.26);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:rgba(255,255,255,.09);border-radius:12px;padding:8px 8px 8px 16px; }
+.search-field [data-slot=button] { border-radius:8px; }
+/* Home: the series band is its own card, a solid surface like a panel of a poster. */
+.home-world .editorial-band,.editorial-band { background:linear-gradient(135deg,#202024,#141416 70%);border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:48px 56px;margin-block:64px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 50px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none; }
+@media(max-width:767px){ .home-world .editorial-band,.editorial-band { padding:28px 22px;margin-block:40px;border-radius:20px; } }
+.editorial-band p:not(.eyebrow) { font-size:15px;color:var(--text-2); }
+@media(prefers-reduced-transparency:reduce){
+  .source-picker,.settings-panel,.addon-card,.auth-form-panel,.glass-card,.frosted-glass,.policy-contents,.search-field,.apple-ep-card,
+  .glass-popup,.glass-dialog,.mobile-category-menu,[data-sonner-toast],.cinema-menu,.cinema-next-up,.source-sheet,.unified-nav .nav-glass,.dock-glass { background:#1b1b1d!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important; }
+}
+
+
+/* Controls share one radius; chips and the rail filters stay pills. */
+[data-slot=button] { border-radius:10px; }
+.source-search,.caption-search,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]) { border-radius:10px; }
+.browse-done { border-radius:10px; }
+.browse-filter-dialog.glass-popup { border-radius:20px; }
+.max-card-art,.apple-ep-card,.episode-card,.episode-story-card,.trailer-story-card { border-radius:14px; }
+.max-card-art>img,.episode-story-card>img,.trailer-story-card>img { border-radius:inherit; }
+@media(hover:hover) and (pointer:fine) and (min-width:768px) { .poster-rail .max-card-art { border-radius:14px; } }
+.source-picker,[role=dialog].cinema-menu.glass-popup,.source-sheet.glass-popup { border-radius:16px; }
+
+/* Hover on artwork: the picture never moves or zooms and the card never lifts. It answers with
+   light instead: the image brightens a touch, a hairline ring sharpens around it and a soft shadow
+   settles under it. Colour, filter and shadow only, so nothing shifts or reflows. */
+.max-card-art,.episode-story-card,.trailer-story-card,.apple-ep-card .apple-ep-art,.editorial-posters a { transition:box-shadow .45s var(--ease),filter .45s var(--ease); }
+.max-card-art img,.episode-story-card img,.trailer-story-card img,.apple-ep-art img,.editorial-posters img { transition:filter .45s var(--ease)!important; }
+:is(.max-card,.episode-story-card,.trailer-story-card,.apple-ep-card,.editorial-posters a):is(:hover,:focus-visible,:focus-within) :is(img) { transform:none!important; }
+.max-card:is(:hover,:focus-within) .max-card-art,.episode-story-card:is(:hover,:focus-visible),.trailer-story-card:is(:hover,:focus-visible),.editorial-posters a:is(:hover,:focus-visible) { box-shadow:0 0 0 1px rgba(255,255,255,.26),0 18px 40px rgba(0,0,0,.45); }
+:is(.max-card:is(:hover,:focus-within) .max-card-art,.episode-story-card:hover,.trailer-story-card:hover,.apple-ep-card:hover .apple-ep-art,.editorial-posters a:hover) img { filter:brightness(1.08) saturate(1.05); }
+.apple-ep-card,.apple-ep-card:is(:hover,:focus-visible) { transform:none!important; }
+.apple-ep-card:is(:hover,:focus-visible) { border-color:rgba(255,255,255,.22)!important; }
+.apple-ep-card:hover .apple-ep-play { transform:none!important; }
+a,button { transition-timing-function:var(--ease); }
+
+@media(max-width:767px) {
+  .hero-meta { font-size:12px;gap:8px; }
+  .hero-meta>span+span:before { margin-right:8px; }
+  .card-meta { font-size:11px; }
+  .footer-links a,.footer-top>div>p { font-size:12px; }
+  .editorial-band p:not(.eyebrow) { font-size:13px; }
+  .eyebrow { font-size:12px; }
+}
+
+/* Page ambience: the current artwork, blurred and fading into the page body. Kept warmer and
+   more vivid than a plain dim blur, so the graphite chrome doesn't read cold. */
+/* The blurred artwork is fixed to the viewport, so it stays behind the content all the way down
+   the page instead of fading to black. Saturation lifts the colour; contrast stays near neutral. */
+.scene-ambience { position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.9; }
+/* A light shade at the bottom of the screen keeps text legible over bright artwork. */
+.scene-ambience::after { content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.3)); }
+.scene-ambience-art { position:absolute;inset:-12%;background-size:cover;background-position:center 25%;filter:blur(90px) saturate(1.9) contrast(1.05) brightness(.5); }
+.ambience-in { animation:ambience-in 1.2s var(--ease) both; }
+@keyframes ambience-in { from { opacity:0; } }
+@media(max-width:767px){
+  /* Blur a quarter-size copy and scale it up: same look for a heavy blur, far less raster work. */
+  .scene-ambience-art { inset:auto;left:-15%;top:-15%;width:32.5%;height:32.5%;transform:scale(4);transform-origin:0 0;filter:blur(15px) saturate(1.9) contrast(1.05) brightness(.5); }
+}
+@media(prefers-reduced-motion:reduce){ .scene-ambience { transition:none; } .ambience-in { animation-duration:1ms; } }
+/* Episode cards: the still stays solid, the text block below it is Mica. */
+.apple-ep-card { background:var(--mica-bg);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(255,255,255,.07);box-shadow:var(--glass-edge);border-radius:14px;overflow:hidden; }
+.apple-episodes-header h2 { white-space:nowrap; }
+.apple-episodes-header [data-slot=select-trigger],.apple-episodes-header button[role=combobox] { max-width:220px; }
+/* Secondary actions over the page: Acrylic pills. The primary action stays solid white. */
+.glass-button[data-slot=button] {
+  background:var(--mica-bg);-webkit-backdrop-filter:var(--mica-filter);backdrop-filter:var(--mica-filter);
+  border:1px solid rgba(255,255,255,.1);box-shadow:var(--glass-edge);color:var(--text-1);
+  transition:background-color .2s var(--ease),border-color .2s var(--ease);
+}
+.glass-button[data-slot=button]:hover { background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(30,30,33,.78);border-color:rgba(255,255,255,.16); }
+.glass-button[data-slot=button][aria-pressed=true] { border-color:rgba(255,255,255,.26); }
+@media(prefers-reduced-transparency:reduce){ .glass-button[data-slot=button] { background:#2a2a2d;backdrop-filter:none;-webkit-backdrop-filter:none; } }
+
+/* Player settings: the Sources panel's hairline and shadow over the video. */
+.cinema-menu.glass-popup { border:1px solid rgba(255,255,255,.08);box-shadow:var(--glass-edge),0 24px 60px rgba(0,0,0,.45); }
+.cinema-menu>header { border-bottom-color:rgba(255,255,255,.06); }
+.cinema-menu>header button { background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1); }
+.cinema-menu>header button:hover { background:rgba(255,255,255,.12); }
+.cinema-menu-label { color:var(--text-3,rgba(255,255,255,.5)); }
+
+/* Navbar: no pill, no underline, no glow, and nothing moves. The current page is white, the rest
+   are soft grey. Pointing into the bar quiets every item a little further, and the one under the
+   pointer comes up to full white, so attention follows the pointer through brightness alone. */
+.unified-nav .desktop-links a,.unified-nav .desktop-links a:hover,.unified-nav .desktop-links a.active,.unified-nav .desktop-links a.active:hover { background:transparent;box-shadow:none;text-shadow:none;transform:none; }
+.unified-nav .desktop-links a::before,.unified-nav .desktop-links a::after,.unified-nav .desktop-links a.active::after { display:none; }
+.unified-nav .desktop-links a svg,.unified-nav .desktop-links a:hover svg,.unified-nav .desktop-links a:active { transform:none; }
+.unified-nav .desktop-links a { color:rgba(255,255,255,.6);transition:color .35s var(--ease); }
+.unified-nav .desktop-links a.active { color:#fff; }
+.unified-nav .desktop-links:hover a { color:rgba(255,255,255,.42); }
+.unified-nav .desktop-links:hover a:hover,.unified-nav .desktop-links a:focus-visible { color:#fff; }
+.unified-nav .desktop-links a:focus-visible { outline:2px solid rgba(255,255,255,.6);outline-offset:2px;border-radius:8px; }
+.unified-nav .nav-actions .icon-button,.unified-nav .nav-signin { background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:rgba(255,255,255,.75);transition:color .2s var(--ease); }
+.unified-nav .nav-actions .icon-button:hover,.unified-nav .nav-signin:hover { background:transparent;color:#fff; }
+.unified-nav .nav-actions .icon-button:focus-visible,.unified-nav .nav-signin:focus-visible { outline:2px solid rgba(255,255,255,.6);outline-offset:2px; }
+/* The logo stays put on hover; it only brightens a touch. */
+.brand,.brand img { transition:opacity .18s var(--ease);transform:none!important; }
+.brand:is(:hover,:focus-visible) img { transform:none;filter:none;opacity:.85; }
+.brand::after { display:none; }
+
+/* Update dialog: the release notes scroll inside it. */
+.update-notes { max-height:min(48vh,420px);overflow-y:auto;padding-right:4px;font-size:13px;line-height:1.6;color:var(--text-2); }
+.update-notes h4 { margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--text-1); }
+.update-notes h4:first-child { margin-top:0; }
+.update-notes ul { display:grid;gap:6px;padding-left:18px;list-style:disc; }
+.update-notes p { margin:8px 0; }
+.update-notes strong { color:var(--text-1);font-weight:600; }
+.update-notes code { font-family:var(--font-mono,ui-monospace,monospace);font-size:12px; }
+
+/* Navbar and mobile dock: a plain Mica bar (the liquid-glass lens is gone; its distortion filter
+   redrew on every hover and made the bar shimmer). */
+.unified-nav .nav-glass,.dock-glass { position:relative;display:flex;align-items:center;width:100%;overflow:visible;box-shadow:var(--glass-edge),0 8px 28px rgba(0,0,0,.28)!important; }
+.unified-nav .nav-glass { height:64px;border-radius:34px; }
+.dock-glass { height:70px;border-radius:35px; }
+.glass-surface__content { width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:.5rem;border-radius:inherit;position:relative;z-index:1; }
+@media(max-width:767px){ .unified-nav .nav-glass { height:56px;border-radius:32px; } }
+
+/* Navbar labels keep one size in every state (hover used to drop them to 11px, which shrank the
+   word and re-centred the whole row). */
+.unified-nav .nav-item-label,.unified-nav .desktop-links a:is(:hover,:focus-visible,.active) .nav-item-label { font-size:12px!important;font-weight:500!important;letter-spacing:-.12px!important; }
+.apple-ep-play,.apple-ep-duration,.apple-ep-playing-badge { -webkit-backdrop-filter:none!important;backdrop-filter:none!important; }
+.apple-ep-play { background:#181e25c4; }
+.apple-ep-duration { background:rgba(0,0,0,.78); }

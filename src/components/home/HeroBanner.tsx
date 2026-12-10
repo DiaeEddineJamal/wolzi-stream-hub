@@ -1,13 +1,13 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronLeft, ChevronRight, Info, Play, Plus, Pause } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Info, Play, Plus, Pause } from '@/components/icons';
 import { motion, useReducedMotion, useTransform } from 'framer-motion';
 import { useCarouselDrag } from '@/hooks/useDragScroll';
 import { Button } from '@/components/ui/button';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { useArtworkTheme } from '@/hooks/useArtworkTheme';
-import { artworkSet, artworkSize } from '@/lib/artwork';
+import { artworkSet, artworkSize, dropResizedCandidates } from '@/lib/artwork';
 import { watchPath } from '@/lib/media';
 import tmdbApi, {getPosterUrl} from '@/integrations/api/tmdb';
 
@@ -27,7 +27,7 @@ export default function HeroBanner({featuredItems,onThemeChange}:{featuredItems:
     const image=new Image();image.decoding='async';image.sizes='(max-width:767px) 140vh, 100vw';
     const commit=()=>{if(!cancelled){setPrevious(reduced?undefined:current);setDisplayed(requested);setReady(true);}};
     image.onload=()=>{void image.decode().catch(()=>undefined).then(commit);};
-    image.onerror=()=>{if(!cancelled)setIndex(Math.max(0,featuredItems.findIndex(item=>item.id===current?.id&&item.mediaType===current?.mediaType)));};
+    image.onerror=()=>{if(dropResizedCandidates(image))return;if(!cancelled)setIndex(Math.max(0,featuredItems.findIndex(item=>item.id===current?.id&&item.mediaType===current?.mediaType)));};
     image.srcset=artworkSet(requested.imageUrl)||'';image.src=artworkSize(requested.imageUrl,'w1280');
     return()=>{cancelled=true;};
   },[requested,current,featuredItems,reduced]);
@@ -62,7 +62,7 @@ export default function HeroBanner({featuredItems,onThemeChange}:{featuredItems:
     {/* Keyed CSS fade-in (no exit): framer's exit/enter briefly snapped the outgoing title back to full opacity. */}
     <motion.div key={frameKey} className={'hero-editorial page-shell'+(previous?' hero-copy-in':'')} style={{x:copyX}}>
       <img className="hero-poster" src={current.posterUrl||current.imageUrl} srcSet={artworkSet(current.posterUrl,'poster')} sizes="(max-width:767px) 112px, 240px" alt="" width={240} height={360}/>
-      <div className="hero-story-copy"><p className="hero-kicker">A&D MAX SPOTLIGHT</p>
+      <div className="hero-story-copy">
         <h1>{logo?<img src={getPosterUrl(logo.file_path,'w500')} alt={current.title} className="hero-title-art"/>:current.title}</h1>
         <div className="hero-meta"><span>{current.year}</span>{current.rating>0&&<span>★ {current.rating.toFixed(1)}</span>}<span>{type==='movie'?'Film':type==='anime'?'Anime':'Series'}</span></div>
         <p className="hero-description">{current.description}</p>

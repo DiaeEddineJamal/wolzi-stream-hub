@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type Hls from 'hls.js';
 import type { BufferAppendedData } from 'hls.js';
 import { createPortal } from 'react-dom';
-import { Check, ChevronRight, Maximize, Minimize, Pause, PictureInPicture2, Play, RotateCcw, RotateCw, Settings2, SkipForward, Star, Subtitles, Upload, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, ChevronRight, Maximize, Minimize, Pause, PictureInPicture2, Play, RotateCcw, RotateCw, Settings2, SkipForward, Star, Subtitles, Upload, Volume2, VolumeX, X } from '@/components/icons';
 import { normalizeLangCode, preferredSubtitleIndex, subtitleCodeBadge, subtitleFlagUrl, subtitleLanguage, subtitleNativeLanguage } from '@/lib/subtitles';
 import { activateCaptionTrack, applyCaptionTiming, captionPreferences, defaultCaptions, hlsSubtitleOffset, nextEpisodeDue, nextEpisodeProgress, type CaptionTiming } from '@/lib/captions';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -57,13 +57,16 @@ export default function PlayerControls({originalAudioLanguage,captionKey='video'
   const setCaptions=(value:typeof defaultCaptions)=>{saveCaptionStyle({...value,delay:0});saveOffsets(previous=>({...previous,[syncKey]:value.delay}));};
   const cueTimes=useRef(new WeakMap<object,CaptionTiming>());
   const selectedTrack=tracks[trackIndex];
-  const externalTracks=media?new Set(Array.from(media.querySelectorAll('track')).map(element=>element.track)):new Set<TextTrack>();
+  // mpv's downloaded tracks have no <track> element; they carry the subtitle's address instead.
+  const externalTracks=media?new Set((media as {isMpv?:boolean}).isMpv?tracks.filter(track=>!!(track as TextTrack&{src?:string}).src):Array.from(media.querySelectorAll('track')).map(element=>element.track)):new Set<TextTrack>();
   const sameLanguage=selectedTrack?tracks.filter(track=>externalTracks.has(track)&&normalizeLangCode(track.language)===normalizeLangCode(selectedTrack.language)):[];
   const autoSync=useSubtitleAutoSync({media,enabled:captions.autoSync&&!!selectedTrack,track:selectedTrack,
     candidates:sameLanguage,allowSwitch:selectedCaption.current===undefined,initial:autoAlignments[syncKey]});
   // Viewer-chosen tracks are never replaced; only the player's own pick is.
   const lengthFit=useSubtitleLengthFit({media,enabled:selectedCaption.current===undefined,track:selectedTrack,candidates:sameLanguage,duration:state.duration});
   const alignment=captions.autoSync?autoSync.alignment:undefined;
+  // Desktop mpv renders subtitles itself: hand it the caption settings and the auto-sync result instead of styling cues.
+  useEffect(()=>{(media as {applyCaptions?:(value:typeof captions,sync?:{offset:number;scale:number})=>void}|null)?.applyCaptions?.(captions,alignment);},[media,captions,alignment]);
   useEffect(()=>{
     if(!autoSync.alignment)return;
     const {offset,scale,confidence,score,observed}=autoSync.alignment;
@@ -147,7 +150,7 @@ export default function PlayerControls({originalAudioLanguage,captionKey='video'
     const trackError=(event:Event)=>{if(event.target instanceof HTMLTrackElement){clearTimeout(errorTimer);errorTimer=setTimeout(updateTracks,0);}};
     media.addEventListener('error',trackError,true);
     media.textTracks.addEventListener('addtrack',updateTracks);media.textTracks.addEventListener('removetrack',updateTracks);media.textTracks.addEventListener('change',updateTracks);media.addEventListener('admax:subtitleerror',updateTracks);update();updateTracks();
-    const orderObserver=new MutationObserver(updateTracks);orderObserver.observe(media,{childList:true});
+    const orderObserver=new MutationObserver(updateTracks);if(media instanceof Node)orderObserver.observe(media,{childList:true});
     return()=>{clearTimeout(errorTimer);media.removeEventListener('error',trackError,true);orderObserver.disconnect();events.forEach(event=>media.removeEventListener(event,update));media.textTracks.removeEventListener('addtrack',updateTracks);media.textTracks.removeEventListener('removetrack',updateTracks);media.textTracks.removeEventListener('change',updateTracks);media.removeEventListener('admax:subtitleerror',updateTracks);};
   },[media,captionKey]);
   // Volume, mute and speed follow the viewer across episodes, sources and retries (each gets a new <video>).
@@ -258,7 +261,7 @@ export default function PlayerControls({originalAudioLanguage,captionKey='video'
     </div>}
     <header className="cinema-topbar">
       <div className="cinema-topbar-title">
-        <span>{idleMeta?.episodeCode?`NOW PLAYING · ${idleMeta.episodeCode}`:'NOW PLAYING'}</span>
+        <span>{idleMeta?.episodeCode?`Now playing · ${idleMeta.episodeCode}`:'Now playing'}</span>
         <h2>{title}{idleMeta?.subtitle?` — ${idleMeta.subtitle}`:''}</h2>
       </div>
       <button className="cinema-source-label" aria-label={`Change source: ${sourceName}`} onClick={onOpenSources||onNextSource}>
@@ -302,11 +305,11 @@ export default function PlayerControls({originalAudioLanguage,captionKey='video'
     {menu&&renderMenu(<div ref={menuRef} className="cinema-menu glass-popup" role="dialog" aria-label={menu==='subtitles'?'Audio and subtitles':'Playback settings'}>
       <header><h3>{menu==='subtitles'?'Audio & Subtitles':'Playback Settings'}</h3><button aria-label="Close player menu" onClick={()=>setMenu(null)}><X size={16}/></button></header>
       {menu==='subtitles'?<>
-        <p className="cinema-menu-label">AUDIO TRACKS</p>
+        <p className="cinema-menu-label">Audio tracks</p>
         {audio.tracks.length?audio.tracks.map(track=><button className="cinema-menu-option" key={track.index} aria-pressed={audio.selected===track.index} onClick={()=>audio.choose(track.index)}><span>{track.label}</span>{audio.selected===track.index&&<Check size={15}/>}</button>):<p className="cinema-menu-note">Playing source audio. Additional languages are not exposed by this source or browser.</p>}
         {audio.tracks.length>1&&<p className="cinema-menu-note">Choose original audio or an available dub. Subtitles can be selected separately below.</p>}
         {audio.error&&<p className="cinema-menu-note" role="status">{audio.error}</p>}
-        <div className="flex items-center justify-between"><p className="cinema-menu-label">SUBTITLE TRACKS</p><span className="text-[10px] text-white/50">{tracks.length} available</span></div>
+        <div className="flex items-center justify-between"><p className="cinema-menu-label">Subtitle tracks</p><span className="text-[10px] text-white/50">{tracks.length} available</span></div>
         <input className="caption-search" aria-label="Filter subtitle languages" placeholder="Search language (English, Arabic, Français, Español…)" value={languageQuery} onChange={e=>setLanguageQuery(e.target.value)}/>
         <div className="cinema-caption-list">
           <button className="cinema-menu-option" aria-pressed={trackIndex===-1} onClick={()=>chooseTrack(-1)}>
@@ -356,7 +359,7 @@ export default function PlayerControls({originalAudioLanguage,captionKey='video'
         <button className="cinema-menu-upload" onClick={()=>fileInput.current?.click()}><Upload size={15}/>Upload custom subtitle (.srt, .vtt, .ass)</button>
         <input ref={fileInput} className="sr-only" tabIndex={-1} type="file" accept=".vtt,.srt,.ass,.ssa" onChange={e=>{void upload(e.target.files?.[0]);e.target.value='';}}/>
       </>:<>
-        <p className="cinema-menu-label">VIDEO QUALITY</p>
+        <p className="cinema-menu-label">Video quality</p>
         {engine?.levels?.length?<div className="cinema-quality-options">
           <button aria-pressed={quality===-1} onClick={()=>{engine.currentLevel=-1;setQuality(-1);}}>Auto</button>
           {engine.levels.map((level,index)=>{
@@ -370,7 +373,7 @@ export default function PlayerControls({originalAudioLanguage,captionKey='video'
           {sourceBadge&&<img src={sourceBadge} alt="" className="h-5 w-auto"/>}
           <span>Original Stream{media?.videoHeight?` · ${media.videoHeight}p`:""}</span>
         </div>}
-        <p className="cinema-menu-label">PLAYBACK SPEED</p>
+        <p className="cinema-menu-label">Playback speed</p>
         <div className="cinema-speed-options">{[.5,.75,1,1.25,1.5,2].map(rate=><button key={rate} aria-pressed={state.rate===rate} onClick={()=>{if(media){media.defaultPlaybackRate=rate;media.playbackRate=rate;}}}>{rate}×</button>)}</div>
         {nextEpisode&&<button className="cinema-menu-option" role="switch" aria-checked={!!autoNext} onClick={()=>onAutoNextChange?.(!autoNext)}><span>Autoplay next episode</span><span className={`cinema-toggle ${autoNext?'on':''}`}/></button>}
         {onCompatibility&&<button className="cinema-menu-option" onClick={onCompatibility}><span>{converted?'Browser-compatible mode':'Convert for this browser'}</span>{converted&&<Check size={15}/>}</button>}
@@ -384,7 +387,7 @@ export default function PlayerControls({originalAudioLanguage,captionKey='video'
         <span className="cinema-next-thumb-play" aria-hidden="true"><Play size={16} fill="currentColor"/></span>
       </div>
       <div className="cinema-next-copy">
-        <span className="cinema-next-eyebrow">UP NEXT{state.ended&&autoNext?` · ${countdown}S`:nextEpisode.eyebrow?` · ${nextEpisode.eyebrow.toUpperCase()}`:''}</span>
+        <span className="cinema-next-eyebrow">Up next{state.ended&&autoNext?` · ${countdown}s`:nextEpisode.eyebrow?` · ${nextEpisode.eyebrow}`:''}</span>
         <h3>{nextEpisode.label}</h3>
         <div className="cinema-next-actions">
           <button className="cinema-next-play" onClick={playNextEpisode} style={{'--next-fill':`${Math.round(nextProgress*100)}%`} as CSSProperties}>
