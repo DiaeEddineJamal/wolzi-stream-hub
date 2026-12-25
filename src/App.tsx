@@ -7,7 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { Analytics } from "@vercel/analytics/react";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import ErrorBoundary from "@/components/layout/ErrorBoundary";
-import MainLayout from "@/layouts/MainLayout";
+import { AppShell } from "@/layouts/MainLayout";
 import LoadingState from "@/components/primitives/LoadingState";
 import tmdbApi, { getPosterUrl, getBackdropUrl } from "./integrations/api/tmdb";
 import axios from 'axios';
@@ -36,7 +36,6 @@ const About = lazy(() => import("./pages/About"));
 const Help = lazy(() => import("./pages/Help"));
 const LegalDisclaimer = lazy(() => import("./pages/LegalDisclaimer"));
 const Platform = lazy(() => import("./pages/Platform"));
-const PageFallback = () => <MainLayout><div className="grid min-h-[70vh] place-items-center"><LoadingState label="Loading" /></div></MainLayout>;
 
 const queryClient = new QueryClient({defaultOptions:{queries:{staleTime:120000,retry:1,refetchOnWindowFocus:false}}});
 
@@ -296,10 +295,11 @@ const App = () => {
     <TooltipProvider>
       <AuthProvider>
         <Sonner />
-        <BrowserRouter>
+        {/* Navigations run in a transition: the current page stays until the next one is ready. */}
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <ErrorBoundary>
-          <Suspense fallback={<PageFallback />}>
           <Routes>
+          <Route element={<AppShell />}>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/profile" element={
@@ -390,8 +390,8 @@ const App = () => {
             
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
+          </Route>
           </Routes>
-          </Suspense>
           </ErrorBoundary>
         </BrowserRouter>
         {/* Vercel Analytics only exists on Vercel; elsewhere its script would 404. */}

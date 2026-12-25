@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ExternalLink, Layers, RefreshCw, Search } from 'lucide-react';
+import { Check, ExternalLink, Layers, RefreshCw, Search } from '@/components/icons';
 import { Link } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { ChoiceSelect } from '@/components/ui/select';

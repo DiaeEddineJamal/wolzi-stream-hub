@@ -1,0 +1,12 @@
+/* Desktop app title bar (src/components/desktop/DesktopTitleBar.tsx). Only used when the page runs
+   inside the Windows app, where html gets the desktop-app class. */
+:root { --desktop-titlebar:32px; }
+.desktop-titlebar { position:fixed;inset:0 0 auto;height:var(--desktop-titlebar);z-index:2147483000;display:flex;align-items:center;justify-content:space-between;background:transparent;user-select:none;-webkit-user-select:none; }
+.desktop-titlebar-controls { display:flex;height:100%; }
+.desktop-titlebar-button { display:grid;place-items:center;width:46px;height:100%;border:0;background:transparent;color:#ffffffc7;transition:background-color .12s,color .12s; }
+.desktop-titlebar-button:hover,.desktop-titlebar-button[data-state=open] { background:#ffffff1a;color:#fff; }
+.desktop-titlebar-button:focus-visible { outline:2px solid #ffffff80;outline-offset:-2px; }
+.desktop-titlebar-close:hover { background:#e81123;color:#fff; }
+.desktop-titlebar-menu { width:44px;margin-left:4px;border-radius:8px;height:28px; }
+/* The page runs under the bar (it is see-through); only the floating nav steps below its buttons. */
+html.desktop-app .max-nav { top:calc(var(--desktop-titlebar) + 4px); }

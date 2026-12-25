@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { RailSkeleton } from '@/components/primitives/Skeletons';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@/components/icons';
 import MediaCard from './MediaCard';
 import { cn } from '@/lib/utils';
 import type { MediaItem } from '@/lib/media';

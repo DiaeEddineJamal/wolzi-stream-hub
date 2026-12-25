@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownWideNarrow, Check, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownWideNarrow, Check, SlidersHorizontal, X } from '@/components/icons';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
@@ -22,7 +22,7 @@ export default function BrowseFilters({title,genre,genres,onGenreChange,fields,s
       <div className="browse-primary-groups">
         {groups.length?groups.map(group=><div className="browse-segment" key={group.id} role="group" aria-label={group.label}>
           {group.options.map(option=><button key={option.value} type="button" aria-pressed={group.value===option.value} onClick={()=>group.onChange(option.value)}>{option.label}</button>)}
-        </div>):<div className="browse-filter-intro"><span>YOUR NEXT GREAT WATCH</span><h2>Explore {title.toLowerCase()}</h2></div>}
+        </div>):<div className="browse-filter-intro"><h2>Explore {title.toLowerCase()}</h2></div>}
       </div>
       <div className="browse-filter-actions">
         <Popover open={sortOpen} onOpenChange={setSortOpen}>

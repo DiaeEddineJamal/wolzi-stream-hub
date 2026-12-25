@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Download, EllipsisVertical, MonitorDown, PlusSquare, Share, X } from 'lucide-react';
+import { Download, EllipsisVertical, MonitorDown, PlusSquare, Share, X } from '@/components/icons';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { promptInstall, useInstall, type InstallRoute } from '@/lib/install';

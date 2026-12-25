@@ -200,7 +200,7 @@
 }
 @media(max-width:360px) {
   .cinema-toolbar-end,.cinema-player:fullscreen .cinema-toolbar-end { gap:0; }
-  .cinema-toolbar-end>button:first-child:has(.lucide-skip-forward) { display:none; }
+  .cinema-toolbar-end>button:first-child:has(.icon-skip-forward) { display:none; }
 }
 @media(max-height:500px) and (orientation:landscape) {
   .cinema-player:fullscreen .cinema-menu { position:absolute;inset:8px 8px 8px auto;width:min(360px,90%);max-height:none; }
